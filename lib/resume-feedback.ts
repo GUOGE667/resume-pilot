@@ -43,7 +43,7 @@ export function checkResumeContent(input: ResumeFeedbackInput): ResumeFeedback {
   const first = parts[0] ?? content;
   const jobDescription = input.section === "target" ? content : input.jobDescription?.trim() ?? "";
   const requirements = analyzeJobRequirements(jobDescription, input.section === "target" ? [] : [{ section: "当前内容", excerpt: content }]);
-  const keywords = requirements.filter((item) => input.section === "target" || item.evidence).slice(0, 5).map((item) => item.label);
+  const keywords = requirements.filter((item) => input.section === "target" || item.level === "practice").slice(0, 5).map((item) => item.label);
 
   if (input.section === "target") {
     const findings: ResumeFeedbackFinding[] = requirements.length ? [] : [{

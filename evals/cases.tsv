@@ -1,0 +1,21 @@
+split	skill	jd	practice	practice2	learning	negative	distractor
+dev	React	使用 React 构建后台页面	使用 React 实现商品列表分页	将旧表单重构为 React 组件	最近在学 React Hooks	暂无 React 项目经验	用 Vue 实现后台表格
+dev	Python	用 Python 编写数据处理工具	编写 Python 清洗脚本并处理空值	用 Python 批量转换订单数据	Python 入门课程在读	没用过 Python 处理文件	使用 Java 实现批量导出
+dev	Docker	使用 Docker 打包服务	用 Docker 封装推理环境	维护 Docker 镜像并修复启动脚本	准备学习 Docker	未使用 Docker 部署应用	在虚拟机部署服务
+dev	SQL	通过 SQL 查找异常订单	用 SQL 分析订单漏斗	编写多表联查语句并定位重复订单	掌握 SQL 基础语法	缺乏 SQL 实战经验	从表格筛选异常商品
+dev	RAG	搭建 RAG 问答系统	搭建 RAG 知识库并记录空召回问题	实现检索增强生成问答流程	正在学习 RAG	没有 RAG 经验	搭建固定话术的问答页面
+dev	自动化测试	编写自动化测试保障发布	编写单元测试覆盖支付流程	搭建持续集成流水线并自动回放登录用例	了解自动化测试思路	从未编写自动化测试	手动验收登录页面
+dev	Redis	使用 Redis 实现缓存	使用 Redis 缓存首页商品	接入 Redis 并设置过期时间	计划接入 Redis	项目未采用 Redis	设计浏览器本地缓存
+dev	用户研究	开展用户研究验证需求	开展用户研究并整理观察记录	访谈十二位用户并归纳支付痛点	选修用户研究课程	未参与用户调研	在网站上创建用户账号
+dev	性能优化	完成网页性能优化	负责首屏性能优化并压缩图片	将首屏耗时从四秒降至两秒	正在自学性能优化	没有做过性能优化	重做首页配色
+dev	Git	用 Git 维护项目版本	用 Git 管理发布分支	通过 Git 合并补丁并解决冲突	熟悉 Git 常用命令	未使用 Git	将源代码定期存为压缩包
+test	TypeScript	基于 TypeScript 开发组件	使用 TS 实现权限组件	将表单迁移至 TypeScript 并补齐类型	了解 TypeScript	尚未接触 TypeScript	用 JavaScript 写表单校验
+test	PostgreSQL	用 PostgreSQL 优化查询	优化 Postgres 复合索引	将报表数据迁移到 PostgreSQL	准备学 PostgreSQL	无 PostgreSQL 使用经验	维护 MySQL 主从复制
+test	MCP	通过 MCP 接入外部工具	实现 MCP 文件查询工具	基于 Model Context Protocol 开发服务端	阅读过 MCP 文档	未接入 MCP	使用普通 HTTP 接口查询天气
+test	Kubernetes	在 Kubernetes 上编排容器	使用 K8s 部署检索服务	维护 Kubernetes 集群并更新配置	学习 Kubernetes 的部署方式	没用过 K8s	在单机上执行容器命令
+test	Agent	开发能够调用工具的 Agent	开发 Agent 处理客户咨询	构建可根据反馈自主选择工具的智能体	打算研究 Agent 开发	未开发过 Agent	制作人工客服聊天界面
+test	数据分析	对用户留存开展数据分析	使用数据分析方法计算渠道留存	按周统计留存并定位流失用户群	修读数据分析导论	暂无数据分析经验	为分析师整理会议日程
+test	FastAPI	基于 FastAPI 构建服务接口	基于 FastAPI 开发检索接口	用 FastAPI 重写鉴权服务	在学 FastAPI 教程	没做过 FastAPI 项目	使用 Flask 编写 REST 接口
+test	PyTorch	使用 PyTorch 训练模型	使用 PyTorch 训练图像分类器	用 PyTorch 复现文本分类实验	希望学习 PyTorch	未用过 PyTorch 训练模型	使用 TensorFlow 搭建分类模型
+test	团队协作	通过团队协作推进交付	与测试团队协作完成版本验收	联合设计师与后端共同交付报名功能	学习团队协作技巧	没有团队协作经验	个人独立完成作业
+test	Vue	用 Vue 维护前端应用	通过 Vue.js 实现管理界面	在 Vue 中封装图表组件	只了解 Vue 基础	未使用 Vue 开发过页面	通过 React 开发活动页

@@ -91,11 +91,17 @@ export function compareResumeDrafts(before: ResumeDraft, after: ResumeDraft): Co
 
 export function analyzeDraftJobRequirements(draft: ResumeDraft): JobRequirement[] {
   return analyzeJobRequirements(draft.jobDescription, [
-    { section: "求职方向", excerpt: draft.title },
     { section: "个人简介", excerpt: draft.summary },
     ...draft.educations.map((entry, index) => ({ section: `教育经历 ${index + 1}`, excerpt: `${entry.school} ${entry.degree}` })),
-    ...draft.experiences.map((entry, index) => ({ section: `实习经历 ${index + 1}`, excerpt: `${entry.company} ${entry.role} ${entry.description}` })),
-    ...draft.projects.map((entry, index) => ({ section: `项目经历 ${index + 1}`, excerpt: `${entry.name} ${entry.role} ${entry.description}` })),
+    ...draft.experiences.flatMap((entry, index) => [
+      { section: `实习经历 ${index + 1}`, excerpt: entry.description },
+      { section: `实习职位 ${index + 1}`, excerpt: entry.role, contextOnly: true },
+    ]),
+    ...draft.projects.flatMap((entry, index) => [
+      { section: `项目经历 ${index + 1}`, excerpt: entry.description },
+      { section: `项目名称 ${index + 1}`, excerpt: entry.name, contextOnly: true },
+      { section: `项目角色 ${index + 1}`, excerpt: entry.role, contextOnly: true },
+    ]),
     { section: "专业技能", excerpt: draft.skills },
   ]);
 }

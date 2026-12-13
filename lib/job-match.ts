@@ -1,9 +1,16 @@
 export type ResumeEvidence = {
   section: string;
   excerpt: string;
+  contextOnly?: boolean;
 };
 
+export const evidenceLabels = {
+  practice: "有实践描述", learning: "学习或计划", mention: "仅提及",
+  negative: "明确否定", missing: "未找到", conflict: "描述有冲突",
+};
 export type JobRequirement = {
+  level: keyof typeof evidenceLabels;
+  contrary?: ResumeEvidence;
   label: string;
   jdExcerpt: string;
   evidence: ResumeEvidence | null;
@@ -78,8 +85,40 @@ function allMentions(text: string, aliases: string[]): Array<{ index: number; le
     .filter((item, index, items) => index === 0 || item.index !== items[index - 1].index);
 }
 
-function firstMention(text: string, aliases: string[]): { index: number; length: number } | null {
-  return allMentions(text, aliases)[0] ?? null;
+const DENIAL = /(?:从未|没有|未曾|尚未|暂未|没|未|暂无|无|缺少|缺乏|不具备|不熟悉|不会|不懂|不涉及|不使用|不负责|never|without|\bno\b|haven't|not used)[^，,。；;]{0,18}$/i;
+const ASPIRATION = /计划|拟用|准备|打算|希望|有意|将来|想学|将使用|学习|在学|自学|选修|修读|入门|教程|阅读|了解|learning|studying|plan to/i;
+const ACTION = /编写|搭建|开发|部署|封装|上线|落地|修复|实现|交付|接入|构建|重构|测试了|训练|复现|清洗|处理|整理|分析了|维护|调优|优化了|优化\s+[A-Za-z]|压缩|迁移|重写|合并|管理|完成|统计|计算|转换|验证|集成|配置|设计|开展|改造|拆分|built|deployed|implemented|developed|trained|created|maintained/i;
+const priority = { practice: 4, negative: 3, learning: 2, mention: 1 };
+
+// Classify each occurrence within its clause. Exclude the keyword itself so
+// nouns such as “性能优化” don't count as completed actions.
+function findEvidence(sections: ResumeEvidence[], aliases: string[]): Pick<JobRequirement, "level" | "evidence" | "contrary"> {
+  const hits = new Map<keyof typeof priority, { source: ResumeEvidence; rank: number }>();
+  for (const {section, excerpt: text, contextOnly} of sections) {
+    if (section === "求职方向") continue;
+    const context = contextOnly || /^(?:教育|专业技能|技能)/.test(section);
+    const detail = /^(?:项目|实习|工作)/.test(section);
+    for (const clause of text.split(CLAUSE_BREAK)) {
+      for (const {index, length} of allMentions(clause, aliases)) {
+        const left = clause.slice(Math.max(0, index - 36), index);
+        const right = clause.slice(index + length, index + length + 36);
+        const around = left + " " + right;
+        const denied = DENIAL.test(left) || /^\s*(?:方面|相关|经验|项目)?\s*(?:暂无|尚无|没有|未用过|零经验|不熟悉|未使用|无经验|未参与)/.test(right);
+        const level = denied ? "negative" : ASPIRATION.test(around) ? "learning" :
+          !context && ACTION.test(around) && !/团队其他人|他人负责|同事负责|由同事|其他成员/.test(around) ? "practice" : "mention";
+        const rank = priority[level] * 10 + (context ? 0 : detail ? 2 : 1);
+        if ((hits.get(level)?.rank ?? -1) < rank) {
+          hits.set(level, { rank, source: { section, excerpt: excerpt(clause, index, length) } });
+        }
+      }
+    }
+  }
+  const strongest = [...hits.entries()].sort((a,b) => b[1].rank - a[1].rank)[0];
+  if (!strongest) return {level:"missing", evidence:null};
+  const [level, {source}] = strongest;
+  const contrary = hits.get("negative")?.source;
+  if (level === "practice" && contrary) return {level:"conflict", evidence:source, contrary};
+  return {level, evidence:source};
 }
 
 function isNegated(text: string, mention: { index: number; length: number }): boolean {
@@ -113,18 +152,11 @@ export function analyzeJobRequirements(
     const mention = allMentions(jobDescription, aliases).find((item) => !isNegated(jobDescription, item));
     if (!mention) return [];
 
-    const source = resumeSections
-      .map(({ section, excerpt: content }) => {
-        const found = firstMention(content, aliases);
-        return found ? { section, excerpt: excerpt(content, found.index, found.length) } : null;
-      })
-      .find((item) => item !== null) ?? null;
-
-    return [{ index: mention.index, label, jdExcerpt: excerpt(jobDescription, mention.index, mention.length), evidence: source }];
+    return [{ index: mention.index, label, jdExcerpt: excerpt(jobDescription, mention.index, mention.length), ...findEvidence(resumeSections, aliases) }];
   });
 
   return identified
     .sort((a, b) => a.index - b.index)
     .slice(0, 12)
-    .map(({ label, jdExcerpt, evidence }) => ({ label, jdExcerpt, evidence }));
+    .map(({ label, jdExcerpt, level, evidence, contrary }) => ({ label, jdExcerpt, level, evidence, contrary }));
 }

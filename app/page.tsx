@@ -20,6 +20,8 @@ import {
   Upload,
   UserRound,
 } from "lucide-react";
+import { EvidenceCoach } from "@/components/evidence-coach";
+import { evidenceLabels } from "@/lib/job-match";
 import { Button } from "@/components/ui/button";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { Progress } from "@/components/ui/progress";
@@ -467,6 +469,23 @@ export default function Home() {
     }
   };
 
+  const saveEvidence = (updated: ResumeDraft, label: string) => {
+    const previous = versionStoreRef.current;
+    if (draftRef.current !== draft) throw new Error("简历已更新，请重新预览。");
+    let next = duplicateActiveVersion(previous, crypto.randomUUID());
+    next = updateActiveDraft(next, updated);
+    let name = label + " 补充版";
+    for (let n = 2; next.versions.some(v => v.name === name); n++) name = label + " 补充版 " + n;
+    next = renameActiveVersion(next, name);
+    if (!applyWorkspace(next)) throw new Error("存储空间不足，未写入新版本。请保留文本后重试。");
+    setVersionName(name);
+    setCompareId(previous.activeId);
+    setPendingImport(null);
+    setPendingPdfImport(null);
+    setConfirmDeleteId(null);
+    setNotice("已保存「" + name + "」，可在简历版本中查看修改前后对比。");
+  };
+
   const startInterview = () => {
     if (draft.jobDescription.trim().length < 20) {
       setNotice("请先填写至少 20 字的职位 JD");
@@ -614,7 +633,7 @@ export default function Home() {
   }, [draft]);
 
   const jobRequirements = useMemo(() => analyzeDraftJobRequirements(draft), [draft]);
-  const mentionedCount = jobRequirements.filter((item) => item.evidence).length;
+  const practiceCount = jobRequirements.filter((item) => item.level === "practice").length;
   const remainingSamples = sampleFields.filter(({ matches }) => matches(draft)).map(({ label }) => label);
   const pristineExample = DRAFT_FIELDS.every((field) => draft[field] === initialDraft[field]) &&
     JSON.stringify(draft.educations) === JSON.stringify(initialDraft.educations) &&
@@ -672,7 +691,7 @@ export default function Home() {
             <button className={`rail-item ${activeTab === "profile" ? "active" : ""}`} onClick={() => setActiveTab("profile")}><span><GraduationCap /></span><div><strong>教育经历</strong><small>学校与专业</small></div><Check /></button>
             <button className={`rail-item ${activeTab === "experience" ? "active" : ""}`} onClick={() => setActiveTab("experience")}><span><BriefcaseBusiness /></span><div><strong>实习经历</strong><small>职责与成果</small></div><Check /></button>
             <button className={`rail-item ${activeTab === "project" ? "active" : ""}`} onClick={() => setActiveTab("project")}><span><LayoutTemplate /></span><div><strong>项目经历</strong><small>作品与技术亮点</small></div><Check /></button>
-            <button className={`rail-item ${activeTab === "target" ? "active" : ""}`} onClick={() => setActiveTab("target")}><span><Target /></span><div><strong>目标岗位</strong><small>匹配 JD 关键词</small></div><ArrowUpRight /></button>
+            <button className={`rail-item ${activeTab === "target" ? "active" : ""}`} onClick={() => setActiveTab("target")}><span><Target /></span><div><strong>目标岗位</strong><small>核对岗位实践</small></div><ArrowUpRight /></button>
           </nav>
           <a className="career-route-link" href={`${ECHOHIRE_URL}#career`}>查看职业路线 <ArrowUpRight size={16} /></a>
           <div className="privacy-note">
@@ -745,16 +764,16 @@ export default function Home() {
                     </section> : null;
                   })}</div>}
                 <div className="compare-coverage">
-                  <h3>各版本的岗位关键词</h3>
-                  <p>分别对照每份版本自己的职位 JD；不同 JD 的数字不能直接比较，也不代表录用概率。这里只检查文字提及情况。</p>
+                  <h3>各版本的岗位实践依据</h3>
+                  <p>分别对照每份版本自己的职位 JD；不同 JD 的数字不能直接比较，也不代表录用概率。仅根据简历中的行动描述判断。</p>
                   <div className="compare-coverage-grid">{[
                     { version: comparisonVersion, requirements: comparisonRequirements },
                     { version: currentVersion, requirements: jobRequirements },
                   ].map(({ version, requirements }) => <section className="compare-coverage-card" key={version.id}>
-                    <div><strong>{version.name}</strong><span>{requirements.length ? `${requirements.filter((item) => item.evidence).length}/${requirements.length} 项有提及` : "无可对照项"}</span></div>
+                    <div><strong>{version.name}</strong><span>{requirements.length ? `${requirements.filter((item) => item.level === "practice").length}/${requirements.length} 项有实践描述` : "无可对照项"}</span></div>
                     {!version.draft.jobDescription.trim() ? <p>尚未填写职位 JD。</p> : requirements.length === 0 ? <p>JD 中暂未识别出可对照的关键词。</p> :
-                      <ul>{requirements.map((item) => <li key={item.label} className={item.evidence ? "covered" : "missing"}>
-                        <strong>{item.label}</strong><span>{item.evidence ? `已提及 · ${item.evidence.section}：${item.evidence.excerpt}` : "简历未找到相关文字"}</span>
+                      <ul>{requirements.map((item) => <li key={item.label} className={item.level === "practice" ? "covered" : "missing"}>
+                        <strong>{item.label}</strong><span>{item.evidence ? `${evidenceLabels[item.level]} · ${item.evidence.section}：${item.evidence.excerpt}` : "简历未找到相关文字"}</span>
                       </li>)}</ul>}
                   </section>)}</div>
                 </div>
@@ -858,18 +877,20 @@ export default function Home() {
               <FormSection id="target" index="05" title="目标岗位" description="粘贴职位描述，检查简历与岗位的匹配情况。">
                 <Field label="职位 JD" value={draft.jobDescription} multiline onChange={(value) => update("jobDescription", value)} />
                 <div className="match-card">
-                  <div className="match-heading"><span>岗位关键词对照</span><strong>{jobRequirements.length ? `${mentionedCount}/${jobRequirements.length} 项有提及` : "等待 JD"}</strong></div>
+                  <div className="match-heading"><span>岗位实践依据</span><strong>{jobRequirements.length ? `${practiceCount}/${jobRequirements.length} 项有实践描述` : "等待 JD"}</strong></div>
                   {!draft.jobDescription.trim() ? <p>粘贴职位 JD 后，这里会列出可识别的要求及简历原文。</p>
                     : jobRequirements.length === 0 ? <p>暂未识别出可对照的岗位关键词。请直接阅读 JD，并检查简历是否提供了相应经历。</p>
                     : <ul className="requirement-list">
-                        {jobRequirements.map((item) => <li key={item.label} className={item.evidence ? "mentioned" : "unmentioned"}>
-                          <div className="requirement-title"><strong>{item.label}</strong><span>{item.evidence ? "简历有提及" : "简历未找到"}</span></div>
+                        {jobRequirements.map((item) => <li key={item.label} className={item.level === "practice" ? "mentioned" : "unmentioned"}>
+                          <div className="requirement-title"><strong>{item.label}</strong><span>{evidenceLabels[item.level]}</span></div>
                           <p className="requirement-jd">JD：{item.jdExcerpt}</p>
                           <p>{item.evidence ? `${item.evidence.section}：${item.evidence.excerpt}` : "可以补充真实经历或技能；没有相关经历时无需硬写。"}</p>
+                          {item.contrary && <p>{item.contrary.section} · {item.contrary.excerpt}</p>}
                         </li>)}
                       </ul>}
-                  <p className="match-disclaimer">仅对照文字提及情况，不能验证能力，也不代表录用概率。最多展示 12 项可识别关键词。</p>
+                  <p className="match-disclaimer">只统计有具体行动的描述。求职方向不计入，技能清单仅作参考。规则可能误判，请核对原文。最多展示 12 项。</p>
                 </div>
+                {jobRequirements.length > 0 && <EvidenceCoach key={currentVersion.id + currentVersion.updatedAt} draft={draft} onSave={saveEvidence} />}
                 <div className="interview-handoff">
                   <div><strong>带着目标岗位开始面试练习</strong><p>将求职方向、职位 JD 和简历正文导入 EchoHire。若项目或实习描述足够具体，免费模式会生成最多两道显示原文依据的定制题。头像和联系方式不会传递。</p></div>
                   <Button onClick={startInterview}>前往 EchoHire 练习<ArrowUpRight /></Button>
@@ -890,7 +911,7 @@ export default function Home() {
             {optimization.keywords.length > 0 && <div className="keyword-row">{optimization.keywords.map((item) => <span key={item}>{item}</span>)}</div>}
             <small className="coach-note">这里只提供修改线索，不代写事实或编造数据；请在左侧原文中自行修改。</small>
           </section>}
-          {notice && <output className="notice" aria-live="polite">{notice}</output>}
+          {notice && <output className="notice" aria-live="polite">{notice}<button type="button" aria-label="关闭提示" onClick={()=>setNotice("")}>×</button></output>}
         </section>
 
         <aside className="preview-panel">

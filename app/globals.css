@@ -267,6 +267,20 @@ button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visib
 .requirement-title span { color: #496b55; font-size: .69rem; font-weight: 700; }
 .unmentioned .requirement-title span { color: #986242; }
 .match-card .requirement-jd { color: #667085; }
+.match-card .requirement-title > *, .match-card p, .match-heading, .match-heading strong { font-size: .875rem; }
+.requirement-list li, .coach { overflow-wrap: anywhere; min-width: 0; }
+.coach { display: grid; grid-template-columns: minmax(0,1fr); gap: 14px; padding: 18px; border: 1px solid #afbeb6; border-left: 3px solid #305f4d; color: #263b32; background: #f3f7f4; line-height: 1.55; }
+.review-heading, .coach-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+.review-heading { justify-content: space-between; }
+.review-heading span, .coach details, .coach small, .coach .field span { color: #46594e; font-size: .875rem; }
+.coach blockquote, .coach p, .coach ol { margin: 0; }
+.coach blockquote { padding-left: 12px; font-size: .9rem; border-left: 2px solid #9bb3a6; color: #45534c; }
+.coach select { width: 100%; max-width: 100%; padding: 10px; background: white; border: 1px solid #aebeb5; font-size: 1rem; }
+.coach textarea { font-size: 1rem; min-height: 110px; }
+.coach summary { cursor: pointer; }
+.coach-preview { display: grid; gap: 10px; padding: 14px; background: white; white-space: pre-wrap; }
+.coach-preview ins { text-decoration: none; padding: 8px; color: #205139; background: #e0f3e6; }
+.coach [role="alert"] { color: #913c22; }
 .match-card .match-disclaimer { border-top: 1px solid #d1d8d1; padding-top: 10px; color: #68776e; font-size: .69rem; }
 .interview-handoff { display: grid; grid-template-columns: minmax(0,1fr) auto; align-items: center; gap: 20px; padding: 20px; border: 1px solid #9eaaa2; background: #edf1ed; }
 .interview-handoff strong { color: #273f37; font-family: Georgia, "Noto Serif SC", serif; font-size: .92rem; }
@@ -314,7 +328,8 @@ button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visib
 .coach-finding p, .coach-findings > p { margin: 5px 0 0; color: #475467; font-size: .72rem; line-height: 1.5; }
 .coach-finding b { color: #344054; }
 .coach-note { color: #667085; font-size: .7rem; line-height: 1.5; }
-.notice { position: fixed; z-index: 80; right: 24px; bottom: 24px; padding: 11px 15px; border: 1px solid #b9ccf8; border-radius: 10px; color: #173466; background: #fff; box-shadow: 0 12px 36px rgba(16,24,40,.14); font-size: .78rem; font-weight: 650; }
+.notice { position: fixed; z-index: 80; right: 16px; bottom: 16px; max-width: calc(100vw - 32px); padding: 11px 15px; border: 1px solid #b9ccf8; border-radius: 10px; color: #173466; background: #fff; box-shadow: 0 12px 36px rgba(16,24,40,.14); font-size: .875rem; font-weight: 650; overflow-wrap: anywhere; }
+.notice button { margin-left: 10px; cursor: pointer; font-size: 1rem; }
 .spin { animation: spinner .8s linear infinite; }
 @keyframes spinner { to { transform: rotate(360deg); } }
 
