@@ -1,0 +1,51 @@
+id	skill	group	relevant	jd
+r1	React	direct	R1	使用 React 开发课程筛选表格
+r2	React	paraphrase	R2	用 React 减少超长列表中屏幕外元素的渲染
+r3	React	multiple	R1,R4	使用 React 实现多个条件组合筛选
+r4	React	variant	R3	用 React 提示用户报名信息的填写错误
+r0	React	absent	-	使用 React 接入视频通话
+t1	TypeScript	direct	T2	使用 TypeScript 重构支付模块
+t2	TypeScript	paraphrase	T4	用 TypeScript 自动推断表单里每一项的数据类型
+t3	TypeScript	multiple	T1,T3	用 TypeScript 开发接口相关的类型工具或客户端
+t4	TypeScript	variant	T1	使用 TypeScript 从接口文档生成类型声明
+t0	TypeScript	absent	-	使用 TypeScript 实现地图绘制
+p1	Python	direct	P1	用 Python 编写日志清洗脚本
+p2	Python	paraphrase	P2	用 Python 周期性采集电商价格以追踪变化
+p3	Python	multiple	P1,P4	使用 Python 清洗数据并剔除无效或重复记录
+p4	Python	variant	P3	用 Python 批量减小图片文件大小
+p0	Python	absent	-	用 Python 实现人脸关键点检测
+s1	SQL	direct	S1	使用 SQL 计算新用户次日留存率
+s2	SQL	paraphrase	S2	用 SQL 找出各类商品中销售金额排名前三的单品
+s3	SQL	multiple	S2,S5	使用 SQL 统计商品或门店的销售额
+s4	SQL	variant	S3	用 SQL 分析注册用户最终下单的转化情况
+s0	SQL	absent	-	用 SQL 核对财务流水与银行账单
+d1	Docker	direct	D2	使用 Docker Compose 搭建本地联调环境
+d2	Docker	paraphrase	D5	使用 Docker 让用户上传的文件在容器删除后仍可保留
+d3	Docker	multiple	D1,D4	用 Docker 减小生产镜像体积
+d4	Docker	variant	D3	为 Docker 容器设置健康探测和异常重启
+d0	Docker	absent	-	使用 Docker 配置私有仓库访问权限
+c1	Redis	direct	C1	使用 Redis 实现短信验证码限流
+c2	Redis	paraphrase	C2	用 Redis 维护游戏玩家分数并按高低排序
+c3	Redis	multiple	C1,C4	使用 Redis 限制高频请求
+c4	Redis	variant	C5	用 Redis 加锁避免同一订单被重复执行
+c0	Redis	absent	-	使用 Redis 构建消息发布订阅系统
+k1	Kubernetes	direct	K2	在 Kubernetes 上配置 HPA
+k2	Kubernetes	paraphrase	K3	用 K8s 确保未准备好的副本不会接收请求
+k3	Kubernetes	multiple	K3,K4	用 Kubernetes 为服务配置探针
+k4	Kubernetes	variant	K1	用 Kubernetes 滚动发布并验证回滚
+k0	Kubernetes	absent	-	用 Kubernetes 配置跨集群网络连接
+g1	RAG	direct	G1	在 RAG 流程中实现按标题层级切分文档
+g2	RAG	paraphrase	G3	在 RAG 中让读者能从回答回到资料出处
+g3	RAG	multiple	G1,G4	用 RAG 实现文档分块
+g4	RAG	variant	G2	在 RAG 中对检索片段进行重排序
+g0	RAG	absent	-	为 RAG 实现扫描图片文字识别
+a1	Agent	direct	A3	为 Agent 开发工具调用日志
+a2	Agent	paraphrase	A2	让智能体在修改数据之前先征得操作者许可
+a3	Agent	multiple	A1,A4	为 Agent 增加调用保护，支持超时重试或限制次数
+a4	Agent	variant	A5	让 Agent 通过总结历史消息缩短上下文
+a0	Agent	absent	-	为 Agent 实现多语言语音输入
+e1	自动化测试	direct	E3	编写自动化测试验证重置密码时的验证码过期提示
+e2	自动化测试	paraphrase	E2	用自动化测试模拟顾客从选购商品到结账的完整操作
+e3	自动化测试	multiple	E1,E4	为购物车业务规则编写单元测试
+e4	自动化测试	variant	E5	代码合并前自动触发回归的自动化测试
+e0	自动化测试	absent	-	用自动化测试验证文件断点续传

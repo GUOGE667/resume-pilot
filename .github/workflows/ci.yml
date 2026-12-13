@@ -30,4 +30,5 @@ jobs:
       - run: npm run typecheck
       - run: npm test
       - run: npm run eval:match
+      - run: npm run eval:retrieval
       - run: npm run build

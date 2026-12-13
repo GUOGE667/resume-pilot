@@ -1,0 +1,81 @@
+skill	id	kind	text
+React	R1	project	使用 React 开发课程筛选表格并支持多条件排序。
+React	R2	experience	使用 React 实现长列表虚拟滚动，只渲染视口内的行。
+React	R3	project	使用 React 封装支持校验提示的报名表单组件。
+React	R4	project	基于 React 开发订单筛选面板，支持按日期和状态组合过滤。
+React	R5	experience	使用 React 搭建运营看板并接入销售趋势图。
+React	R6	project	正在学习使用 React 开发课程筛选表格。
+React	R7	experience	从未使用 React 实现虚拟滚动。
+React	R8	review	建议说明使用 React 开发课程筛选表格时的边界条件。
+TypeScript	T1	experience	用 TS 开发接口类型生成工具，从接口文档生成声明文件。
+TypeScript	T2	project	使用 TypeScript 重构支付模块，通过可辨识联合消除无效状态。
+TypeScript	T3	project	使用 TypeScript 开发订单接口客户端并封装错误类型。
+TypeScript	T4	experience	使用 TS 实现表单字段的类型推导。
+TypeScript	T5	project	用 TypeScript 搭建组件库并发布按钮和弹窗组件。
+TypeScript	T6	experience	准备使用 TypeScript 开发接口类型生成工具。
+TypeScript	T7	project	没有使用 TypeScript 重构支付模块。
+TypeScript	T8	review	使用 TS 开发接口类型生成工具的过程还需举例。
+Python	P1	project	用 Python 编写日志清洗脚本并过滤损坏的记录。
+Python	P2	experience	使用 Python 实现定时抓取商品价格并保存历史快照。
+Python	P3	project	用 Python 开发批量图片压缩工具。
+Python	P4	project	用 Python 编写订单数据清洗脚本，剔除重复订单。
+Python	P5	experience	使用 Python 搭建邮件提醒服务。
+Python	P6	project	计划用 Python 编写日志清洗脚本。
+Python	P7	experience	没有用 Python 实现价格抓取。
+Python	P8	review	建议补充使用 Python 清洗订单数据的过程。
+SQL	S1	project	使用 SQL 计算新用户次日留存率。
+SQL	S2	experience	使用 SQL 窗口函数统计每个品类销售额最高的三件商品。
+SQL	S3	project	用 SQL 分析了注册到下单的转化漏斗。
+SQL	S4	experience	用 SQL 统计每周活跃用户人数。
+SQL	S5	project	使用 SQL 计算门店每月销售总额。
+SQL	S6	experience	正在学习使用 SQL 计算新用户次日留存率。
+SQL	S7	project	从未使用 SQL 统计每个品类的商品排名。
+SQL	S8	review	请说明使用 SQL 计算新用户次日留存率时的分母。
+Docker	D1	project	使用 Docker 配置多阶段构建以缩小镜像体积。
+Docker	D2	experience	用 Docker Compose 搭建本地数据库与后端联调环境。
+Docker	D3	project	为 Docker 容器配置健康检查并在异常时触发重启。
+Docker	D4	experience	使用 Docker 构建精简运行镜像，移除开发依赖。
+Docker	D5	project	使用 Docker 配置持久化卷保存上传文件。
+Docker	D6	project	正在学习使用 Docker 配置多阶段构建。
+Docker	D7	experience	没有使用 Docker 搭建联调环境。
+Docker	D8	review	使用 Docker 构建镜像时如何验证体积变化？
+Redis	C1	experience	使用 Redis 实现短信验证码限流。
+Redis	C2	project	用 Redis 的有序集合开发游戏积分排行榜。
+Redis	C3	project	使用 Redis 实现商品详情缓存并设置过期时间。
+Redis	C4	experience	用 Redis 配置登录请求限流以限制重复尝试。
+Redis	C5	project	用 Redis 实现分布式锁避免订单重复处理。
+Redis	C6	project	计划使用 Redis 实现短信验证码限流。
+Redis	C7	experience	没有使用 Redis 开发排行榜。
+Redis	C8	review	使用 Redis 实现短信验证码限流时怎样选时间窗口？
+Kubernetes	K1	project	使用 K8s 配置滚动更新并验证版本回滚。
+Kubernetes	K2	experience	在 Kubernetes 上配置 HPA，根据 CPU 负载调整副本数量。
+Kubernetes	K3	project	为 Kubernetes 服务配置就绪探针，阻止流量进入未就绪实例。
+Kubernetes	K4	experience	在 K8s 配置存活探针，自动重启卡死的容器。
+Kubernetes	K5	project	使用 Kubernetes 配置命名空间和资源配额。
+Kubernetes	K6	experience	在学习用 Kubernetes 配置滚动更新。
+Kubernetes	K7	project	没有在 K8s 配置自动扩容。
+Kubernetes	K8	review	建议讲清 K8s 滚动更新失败后的回滚步骤。
+RAG	G1	project	在 RAG 流程中实现按标题层级切分文档。
+RAG	G2	experience	为检索增强生成应用接入交叉编码器，对召回的段落二次排序。
+RAG	G3	project	为 RAG 问答开发引用定位功能，点击答案可跳回原文页码。
+RAG	G4	experience	在 RAG 中实现固定长度分块，相邻文本块保留重叠内容。
+RAG	G5	project	为 RAG 构建问答评测集并计算召回率。
+RAG	G6	project	计划在 RAG 流程中实现按标题层级切分文档。
+RAG	G7	experience	从未在 RAG 中实现重排序。
+RAG	G8	review	建议讲解 RAG 文档切分时的实现细节。
+Agent	A1	project	为智能体实现工具调用超时重试机制。
+Agent	A2	experience	给 Agent 接入人工审批，写入数据库前等待用户确认。
+Agent	A3	project	为 Agent 开发工具调用日志并记录每轮输入和返回值。
+Agent	A4	project	为 Agent 配置连续调用次数上限，避免循环耗尽预算。
+Agent	A5	experience	为智能体实现会话摘要，压缩历史对话。
+Agent	A6	experience	计划为 Agent 实现工具调用超时重试机制。
+Agent	A7	project	没有给 Agent 接入人工审批。
+Agent	A8	review	建议说明如何为智能体实现工具调用超时重试机制。
+自动化测试	E1	project	编写单元测试验证购物车折扣计算。
+自动化测试	E2	experience	开发端到端测试，模拟访客从加入购物车到付款的流程。
+自动化测试	E3	project	编写自动化测试验证用户重置密码时的验证码过期提示。
+自动化测试	E4	experience	编写单元测试验证购物车商品数量的上下界。
+自动化测试	E5	project	搭建自动化测试流水线，合并请求触发回归检查。
+自动化测试	E6	project	计划编写单元测试验证购物车折扣计算。
+自动化测试	E7	experience	没有开发端到端测试。
+自动化测试	E8	review	请补充编写购物车单元测试时如何选择边界值。
