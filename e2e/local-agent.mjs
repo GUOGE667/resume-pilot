@@ -42,6 +42,14 @@ try {
     return route.fulfill({status:302,headers:{location:weights+file,"access-control-allow-origin":"*"}});
   });
   await page.goto(base);
+  await page.getByRole("tab",{name:"项目",exact:true}).click();
+  const description = page.getByRole("textbox",{name:"项目描述",exact:true});
+  await description.fill("使用 TypeScript 开发课程列表组件。");
+  await page.locator(".version-panel summary").first().click();
+  await page.getByRole("button",{name:"复制当前版本",exact:true}).click();
+  await page.getByRole("button",{name:"关闭提示",exact:true}).click();
+  await page.getByRole("tab",{name:"项目",exact:true}).click();
+  await description.fill("整理操作文档。");
   await page.getByRole("tab",{name:"岗位匹配"}).click();
   const coach=page.getByRole("region",{name:"逐项补充经历"});
   await coach.getByRole("combobox").first().selectOption("TypeScript");
@@ -63,6 +71,8 @@ try {
   await expect(panel).toContainText(/已完成|本地模型不可用/,{timeout:190000});
   console.log(await panel.innerText(),requests,forbidden);
   await expect(panel).toContainText("已完成");
+  await expect(panel).toContainText("检索经历库");
+  await expect(panel).toContainText("主简历 · 项目 1");
   if ((await panel.innerText()).includes("结果缺少可核验线索")) {
     await expect(panel).toContainText("你怎样验证结果");
   }

@@ -121,6 +121,12 @@ function findEvidence(sections: ResumeEvidence[], aliases: string[]): Pick<JobRe
   return {level, evidence:source};
 }
 
+// Match one known skill without treating the supplied sentence as a new JD.
+export function evidenceForSkill(label: string, section: ResumeEvidence) {
+  const definition = REQUIREMENTS.find(entry => entry.label === label);
+  return definition ? findEvidence([section], definition.aliases).level : "missing";
+}
+
 function isNegated(text: string, mention: { index: number; length: number }): boolean {
   let start = 0;
   let end = text.length;

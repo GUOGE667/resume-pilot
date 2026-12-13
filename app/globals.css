@@ -278,6 +278,16 @@ button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visib
 .coach select { width: 100%; max-width: 100%; padding: 10px; background: white; border: 1px solid #aebeb5; font-size: 1rem; }
 .coach textarea { font-size: 1rem; min-height: 110px; }
 .coach summary { cursor: pointer; }
+.experience-library, .review-shelf { border: 1px solid #cbd8ce; background: #fffefa; padding: 14px; overflow-wrap: anywhere; min-width: 0; }
+.experience-library { display: grid; gap: 10px; grid-template-columns: minmax(0, 1fr); }
+.experience-library header { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; color: #224e40; }
+.experience-library header span { margin-left: auto; font-weight: 600; font-size: .9rem; }
+.experience-library article, .review-shelf article { display: grid; grid-template-columns: minmax(0, 1fr); justify-items: start; gap: 8px; padding: 12px 0 2px; border-top: 1px solid #d9dfd8; }
+.experience-library .library-advice blockquote { border-color: #a07443; }
+.experience-library blockquote, .review-shelf p { max-height: 12rem; overflow: auto; max-width: 100%; font-size: 1rem; }
+.experience-library summary, .review-shelf summary { cursor: pointer; color: #31594b; font-weight: 650; }
+.review-shelf p { color: #475467; margin: 8px 0; line-height: 1.6; }
+.review-shelf article + article { margin-top: 14px; }
 .local-agent { border-block: 1px solid #cad9ce; padding: 12px 0; }
 .local-agent summary { color: #235742; font-size: 1rem; font-weight: 650; }
 .local-agent summary span { margin-left: 6px; font-size: .875rem; font-weight: 400; }

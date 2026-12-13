@@ -3,9 +3,10 @@
 import { useEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import type { JobRequirement } from "@/lib/job-match";
+import type { LibraryResult } from "@/lib/experience-library";
 import { runLocalAgent, type AgentStep, type Choose } from "@/lib/local-agent";
 
-export function LocalAgent({item}: {item:JobRequirement}) {
+export function LocalAgent({item,library}: {item:JobRequirement;library:LibraryResult|null}) {
   const [status,setStatus] = useState("");
   const [question,setQuestion] = useState("");
   const [steps,setSteps] = useState<AgentStep[]>([]);
@@ -53,7 +54,7 @@ export function LocalAgent({item}: {item:JobRequirement}) {
         };
         runner.postMessage(decision);
       });
-      const result = await runLocalAgent(item,choose,signal,setSteps);
+      const result = await runLocalAgent(item,choose,signal,setSteps,library);
       if (!signal.aborted) {
         setQuestion(result.question);
         setStatus("已完成 · Qwen2.5 0.5B");

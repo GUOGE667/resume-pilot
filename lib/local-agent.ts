@@ -1,5 +1,6 @@
 import { evidenceLabels, type JobRequirement } from "./job-match.ts";
 import { checkResumeContent } from "./resume-feedback.ts";
+import type { LibraryResult } from "./experience-library.ts";
 
 type Action = "action" | "method" | "result" | "verify" | "skip";
 export type AgentStep = { tool: string; observation: string };
@@ -22,7 +23,7 @@ const actions = {
 // The model receives only the current skill, grade and bounded observations.
 // Tool arguments come from this closure, never from model-generated text.
 export async function runLocalAgent(item: JobRequirement, choose: Choose, signal: AbortSignal,
-  report: (steps: AgentStep[]) => void = () => {}): Promise<AgentResult> {
+  report: (steps: AgentStep[]) => void = () => {}, library?: LibraryResult | null): Promise<AgentResult> {
   const steps: AgentStep[] = [];
   const record = (tool: string, observation: string) => {
     steps.push({tool,observation});
@@ -35,18 +36,31 @@ export async function runLocalAgent(item: JobRequirement, choose: Choose, signal
     if (!Number.isInteger(index) || index < 0 || index >= choices.length) throw new Error("模型选择无效");
     return index;
   };
+  const previous = item.level === "practice" ? undefined :
+    library?.facts.find(hit=>!hit.current && hit.kind !== "review" && hit.level==="practice");
+  const advice = library?.advice[0];
   const finish = (action: Action): AgentResult => {
     record("结束", actions[action]);
-    return {action, question:item.label + " · " + prompts[action], steps};
+    const cite = previous && !["skip","verify"].includes(action)
+      ? "请先核对「" + previous.source + "」中的经历是否适用于当前岗位。" : "";
+    return {action, question:item.label + " · " + cite + prompts[action], steps};
   };
   record("检索依据", item.label + " · " + evidenceLabels[item.level]);
   if (item.level === "negative") return finish("skip");
   if (item.level === "conflict") return finish("verify");
 
-  const quote = item.evidence?.excerpt ?? "";
+  // Pass only derived categories to Qwen. User-controlled source names, quotes and
+  // interview notes stay outside the prompt, even if they contain instructions.
+  if (previous) record("检索经历库","历史版本有相关实践原句，需本人核实");
+  if (advice) {
+    const theme = /验收|指标|结果|量化|数据|效果/.test(advice.text) ? "验证结果"
+      : /方案|取舍|方法|技术/.test(advice.text) ? "技术方法" : "个人行动";
+    record("复盘建议","可关注" + theme + "，仅供参考");
+  }
+  const quote = item.level === "practice" ? item.evidence?.excerpt ?? "" : previous?.text ?? "";
   const tools = new Map<string, () => string>();
   const gaps = new Set<Action>();
-  if (quote.length >= 10 && item.level === "practice") {
+  if (quote.length >= 10 && (item.level === "practice" || previous)) {
     tools.set("检查行动和结果", () => {
       const check = checkResumeContent({section:"project",content:quote});
       for (const {issue} of check.findings) {
@@ -57,7 +71,8 @@ export async function runLocalAgent(item: JobRequirement, choose: Choose, signal
       return check.findings.map(f=>f.issue).join("、") || "原句有行动、方法与结果线索";
     });
   }
-  if (quote) tools.set("核对经历来源", () => item.evidence!.section + " · " + evidenceLabels[item.level]);
+  if (previous) tools.set("核对经历来源", () => previous.kind === "project" ? "历史项目 · 待本人核实" : "历史实习 · 待本人核实");
+  else if (item.evidence) tools.set("核对经历来源", () => item.evidence!.section + " · " + evidenceLabels[item.level]);
   tools.set("检查岗位要求", () => item.label + " · " + (item.level === "practice" ? "核实实践细节" : "先确认是否实际做过"));
   const prefix = "技能：" + item.label + "。简历：" + evidenceLabels[item.level] + "。";
   // Each inspection is consumed once. Up to two inspections + one question.
@@ -71,7 +86,7 @@ export async function runLocalAgent(item: JobRequirement, choose: Choose, signal
     record(tool,inspect());
     tools.delete(tool);
   }
-  const allowed: Action[] = item.level === "practice" ? ["result","method","action"] : ["action","skip"];
+  const allowed: Action[] = item.level === "practice" || previous ? ["result","method","action"] : ["action","skip"];
   const decision = await ask(prefix + steps.slice(1).map(s=>s.observation).join("。") + " 选择下一步。优先追问缺少的信息，不能假设有实践。",
     allowed.map(a=>actions[a]));
   const proposal = allowed[decision];

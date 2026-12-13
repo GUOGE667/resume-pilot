@@ -21,6 +21,8 @@ import {
   UserRound,
 } from "lucide-react";
 import { EvidenceCoach } from "@/components/evidence-coach";
+import { ReviewShelf } from "@/components/experience-library";
+import { addReview, buildLibrary, parseReviews, REVIEW_KEY, type ReviewNote } from "@/lib/experience-library";
 import { evidenceLabels } from "@/lib/job-match";
 import { Button } from "@/components/ui/button";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
@@ -181,6 +183,28 @@ export default function Home() {
   const [selectedProject, setSelectedProject] = useState(0);
   const [careerFeedback, setCareerFeedback] = useState<CareerFeedback | null>(incomingFeedback.feedback);
   const [notice, setNotice] = useState(incomingFeedback.notice);
+  const [reviews, setReviews] = useState(() => {
+    try {
+      return { notes: typeof window === "undefined" ? [] : parseReviews(localStorage.getItem(REVIEW_KEY)), error: false };
+    } catch { return {notes: [] as ReviewNote[], error:true}; }
+  });
+  const library = useMemo(() => activeTab === "target" ? buildLibrary(versionStore,reviews.notes,initialDraft) : [],
+    [activeTab,versionStore,reviews.notes]);
+  const changeReviews = (removeId?:string) => {
+    try {
+      const existing = parseReviews(localStorage.getItem(REVIEW_KEY));
+      if (!removeId && !careerFeedback) return;
+      const notes = removeId ? existing.filter(note=>note.id !== removeId)
+        : addReview(existing,careerFeedback!,crypto.randomUUID(),new Date().toISOString());
+      if (notes.length) localStorage.setItem(REVIEW_KEY,JSON.stringify(notes));
+      else localStorage.removeItem(REVIEW_KEY);
+      setReviews({notes,error:false});
+      setNotice(removeId ? "已从经历库移除这份复盘" : "复盘已保存在本机，可在岗位匹配中查看。");
+    } catch (error) {
+      setNotice(error instanceof Error && !(error instanceof DOMException) && !(error instanceof SyntaxError)
+        ? error.message : "无法更新本机复盘，请检查浏览器存储。原记录已保留。");
+    }
+  };
 
   const applyWorkspace = useCallback((next: ResumeVersionStore, keepUnsaved = false) => {
     const success = persistWorkspace(next);
@@ -890,7 +914,9 @@ export default function Home() {
                       </ul>}
                   <p className="match-disclaimer">只统计有具体行动的描述。求职方向不计入，技能清单仅作参考。规则可能误判，请核对原文。最多展示 12 项。</p>
                 </div>
-                {jobRequirements.length > 0 && <EvidenceCoach key={currentVersion.id + currentVersion.updatedAt} draft={draft} onSave={saveEvidence} />}
+                {jobRequirements.length > 0 && <EvidenceCoach key={currentVersion.id + currentVersion.updatedAt} draft={draft} library={library} onSave={saveEvidence} />}
+                {reviews.error && <p role="alert">已保存的面试复盘无法读取，请检查本机存储。</p>}
+                <ReviewShelf notes={reviews.notes} remove={changeReviews} />
                 <div className="interview-handoff">
                   <div><strong>带着目标岗位开始面试练习</strong><p>将求职方向、职位 JD 和简历正文导入 EchoHire。若项目或实习描述足够具体，免费模式会生成最多两道显示原文依据的定制题。头像和联系方式不会传递。</p></div>
                   <Button onClick={startInterview}>前往 EchoHire 练习<ArrowUpRight /></Button>
@@ -902,7 +928,8 @@ export default function Home() {
             <div className="career-feedback-heading"><div><span className="eyebrow">EchoHire 面试复盘</span><h2>{careerFeedback.headline}</h2><p>{careerFeedback.summary}</p></div><strong>{careerFeedback.score ?? "—"}<small>面试得分</small></strong></div>
             <div className="career-feedback-grid"><div><b>简历中值得保留</b>{careerFeedback.strengths.map((item) => <p key={item}><Check />{item}</p>)}</div><div><b>优先补强</b>{careerFeedback.improvements.map((item) => <p key={item}><Target />{item}</p>)}</div></div>
             <div className="career-action-plan"><b>修改顺序</b>{careerFeedback.actionPlan.map((item, index) => <span key={item}><i>{index + 1}</i>{item}</span>)}</div>
-            <div className="career-feedback-actions"><Button onClick={() => { setActiveTab("project"); setNotice("请按面试反馈补充项目证据，再点击“检查当前内容”"); }}>开始修改项目经历</Button><a href={`${ECHOHIRE_URL}#career`}>返回职业路线</a><button type="button" onClick={() => setCareerFeedback(null)}>暂时收起</button></div>
+            <p>保存后可在「岗位匹配」检索和移除复盘。仅保存在当前浏览器。</p>
+            <div className="career-feedback-actions"><Button onClick={() => changeReviews()}>保存到经历库</Button><Button variant="outline" onClick={() => { setActiveTab("project"); setNotice("请按面试反馈补充项目证据，再点击“检查当前内容”"); }}>开始修改项目经历</Button><a href={`${ECHOHIRE_URL}#career`}>返回职业路线</a><button type="button" onClick={() => setCareerFeedback(null)}>暂时收起</button></div>
           </section>}
           {optimization && <section className="coach-card" aria-live="polite">
             <div className="coach-heading"><span><Sparkles /></span><div><small>浏览器本地规则检查</small><h2>{optimization.headline}</h2></div></div>
