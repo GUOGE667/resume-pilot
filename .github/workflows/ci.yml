@@ -16,6 +16,8 @@ concurrency:
 jobs:
   verify:
     runs-on: ubuntu-latest
+    env:
+      ONNXRUNTIME_NODE_INSTALL_CUDA: "skip"
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4

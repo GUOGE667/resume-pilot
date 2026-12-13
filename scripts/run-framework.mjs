@@ -1,10 +1,17 @@
 import { spawnSync } from "node:child_process";
-import { copyFileSync } from "node:fs";
+import { copyFileSync, mkdirSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { readExecutionProfile } from "./execution-profile.mjs";
 
 const [command, ...args] = process.argv.slice(2);
 if (!["dev", "build"].includes(command)) throw new Error("Expected dev or build.");
+const mlDir = new URL("../public/local-ml/", import.meta.url);
+mkdirSync(mlDir, { recursive:true });
+const transformers = new URL("../node_modules/@huggingface/transformers/", import.meta.url);
+for (const name of ["transformers.min.js", "ort-wasm-simd-threaded.jsep.mjs", "ort-wasm-simd-threaded.jsep.wasm"]) {
+  copyFileSync(new URL("dist/" + name, transformers), new URL(name, mlDir));
+}
+copyFileSync(new URL("LICENSE", transformers), new URL("transformers-LICENSE.txt", mlDir));
 // Serve PDF.js directly from public/ so Vite does not inject its dev client into a worker.
 copyFileSync(
   fileURLToPath(new URL("../node_modules/pdfjs-dist/legacy/build/pdf.worker.min.mjs", import.meta.url)),

@@ -49,3 +49,4 @@ next-env.d.ts
 /work/
 /public/pdf.worker.min.mjs
 /public/pdfjs-LICENSE.txt
+/public/local-ml/

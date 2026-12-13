@@ -278,6 +278,13 @@ button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visib
 .coach select { width: 100%; max-width: 100%; padding: 10px; background: white; border: 1px solid #aebeb5; font-size: 1rem; }
 .coach textarea { font-size: 1rem; min-height: 110px; }
 .coach summary { cursor: pointer; }
+.local-agent { border-block: 1px solid #cad9ce; padding: 12px 0; }
+.local-agent summary { color: #235742; font-size: 1rem; font-weight: 650; }
+.local-agent summary span { margin-left: 6px; font-size: .875rem; font-weight: 400; }
+.local-agent[open] > :not(summary):not(:empty) { margin-top: 12px; }
+.local-agent strong { display: block; font-size: 1rem; color: #193e30; }
+.local-agent ol { padding-left: 1.4rem; list-style: decimal; }
+.local-agent li + li { margin-top: .35rem; }
 .coach-preview { display: grid; gap: 10px; padding: 14px; background: white; white-space: pre-wrap; }
 .coach-preview ins { text-decoration: none; padding: 8px; color: #205139; background: #e0f3e6; }
 .coach [role="alert"] { color: #913c22; }

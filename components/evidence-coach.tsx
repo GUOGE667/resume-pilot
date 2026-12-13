@@ -2,6 +2,7 @@
 
 import { useMemo, useState } from "react";
 import { Button } from "@/components/ui/button";
+import { LocalAgent } from "@/components/local-agent";
 import { destinations, planReview, previewAddition } from "@/lib/evidence-coach";
 import { evidenceLabels } from "@/lib/job-match";
 import type { ResumeDraft } from "@/lib/resume-backup";
@@ -37,6 +38,7 @@ export function EvidenceCoach({draft, onSave}: {draft:ResumeDraft; onSave:(next:
     <p>{plan.question}</p>
     {item.evidence && <blockquote>{item.evidence.section} · {item.evidence.excerpt}</blockquote>}
     {item.contrary && <blockquote>{item.contrary.section} · {item.contrary.excerpt}</blockquote>}
+    {editable && !preview && <LocalAgent key={item.label} item={item} />}
     {editable && (!options.length ? <p>请先到「项目」或「经历」添加一个条目。</p> : <>
       <label className="field"><span>补充到</span>
         <select value={position} disabled={!!preview} onChange={e=>{setTarget(Number(e.target.value));setError("");}}>

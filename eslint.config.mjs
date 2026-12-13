@@ -14,6 +14,7 @@ const eslintConfig = defineConfig([
     "outputs/**",
     "next-env.d.ts",
     "public/pdf.worker.min.mjs",
+    "public/local-ml/**",
   ]),
   {
     files: ["components/ui/**/*.{ts,tsx}", "hooks/use-mobile.ts"],
