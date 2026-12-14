@@ -17,7 +17,9 @@ export type Source = {
 };
 export type LibraryHit = Source & { level: JobRequirement["level"]; score: number };
 export type LibraryResult = { facts: LibraryHit[]; advice: LibraryHit[]; cautions: LibraryHit[];
-  uncertain: LibraryHit[]; taskMissing: boolean; currentMismatch: boolean };
+  uncertain: LibraryHit[]; taskMissing: boolean; currentMismatch: boolean;
+  stats:{scanned:number; candidates:number; passed:number; pending:number; excluded:number;
+    terms:number; best:number|null; rankMs:number; filterMs:number} };
 
 export function addReview(notes: ReviewNote[], feedback: Feedback, id: string, saved: string) {
   const lines = [...new Set([feedback.summary,...feedback.improvements,...feedback.actionPlan,...feedback.strengths]
@@ -130,17 +132,24 @@ export function rankLibrary(entries:Source[], item: JobRequirement) {
 }
 
 export function retrieveLibrary(entries:Source[], item: JobRequirement): LibraryResult {
+  const start = performance.now();
   const {facts,advice,cautions} = rankLibrary(entries,item);
+  const ranked = performance.now();
+  let best:number|null = null;
   const task = taskTerms(item);
   const relevant:LibraryHit[] = [], uncertain:LibraryHit[] = [];
   for (const hit of facts) {
     const score = taskCoverage(task,hit.text);
+    if (task.size) best = Math.max(best ?? 0,score);
     if (score>=minimumCoverage) relevant.push(hit);
     else if (score>=reviewCoverage) uncertain.push(hit);
   }
   const currentMismatch = item.level==="practice" && !coversTask(task,item.evidence?.excerpt ?? "");
   const taskMissing = !!task.size && !relevant.length && (item.level!=="practice" || currentMismatch);
   return {facts:relevant.slice(0,3),advice:advice.slice(0,2),cautions:cautions.slice(0,2),
+    stats:{scanned:entries.length,candidates:facts.length,passed:relevant.length,pending:uncertain.length,
+      excluded:facts.length-relevant.length-uncertain.length,terms:task.size,best,
+      rankMs:ranked-start,filterMs:performance.now()-ranked},
     uncertain:uncertain.slice(0,3),taskMissing,currentMismatch};
 }
 

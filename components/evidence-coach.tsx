@@ -2,7 +2,7 @@
 
 import { useMemo, useState } from "react";
 import { Button } from "@/components/ui/button";
-import { LocalAgent } from "@/components/local-agent";
+import { AgentInspector } from "@/components/agent-inspector";
 import { ExperienceLibrary } from "@/components/experience-library";
 import { retrieveLibrary, type Source } from "@/lib/experience-library";
 import { destinations, planReview, previewAddition } from "@/lib/evidence-coach";
@@ -36,6 +36,7 @@ export function EvidenceCoach({draft, library, onSave}: {draft:ResumeDraft; libr
     catch (err) { setError(err instanceof Error ? err.message : "操作失败，请重试。"); }
   };
   if (plan.failed) return <div className="coach" role="alert">{plan.trace.at(-1)}
+    <AgentInspector plan={plan} library={null} preview={null} />
     <button type="button" onClick={()=>setSkipped([...skipped])}>重新检查</button></div>;
   if (!item) return <div className="coach"><strong>本轮已核对完毕</strong>
     <button type="button" onClick={()=>setSkipped([])}>重新核对</button></div>;
@@ -51,7 +52,7 @@ export function EvidenceCoach({draft, library, onSave}: {draft:ResumeDraft; libr
     {item.evidence && <blockquote>{item.evidence.section} · {item.evidence.excerpt}</blockquote>}
     {item.contrary && <blockquote>{item.contrary.section} · {item.contrary.excerpt}</blockquote>}
     {!preview && result && <ExperienceLibrary result={result} skill={item.label} onUse={editable && options.length ? cite : undefined}/>}
-    {editable && !preview && !result?.taskMissing && <LocalAgent key={JSON.stringify([item.label,result?.advice.map(x=>x.saved),result?.facts.map(x=>x.source)])} item={item} library={result}/>}
+    <AgentInspector key={JSON.stringify([item.label,result?.advice.map(x=>x.saved),result?.facts.map(x=>x.source)])} plan={plan} library={result} preview={preview} />
     {editable && (!options.length ? <p>请先到「项目」或「经历」添加一个条目。</p> : <>
       <label className="field"><span>补充到</span>
         <select value={position} disabled={!!preview} onChange={e=>{setTarget(Number(e.target.value));setError("");}}>
@@ -79,6 +80,5 @@ export function EvidenceCoach({draft, library, onSave}: {draft:ResumeDraft; libr
         <Button variant="outline" onClick={()=>{setSkipped([...skipped, item.label]);reset();}}>跳过该项</Button>
       </>}
     </div>
-    <details><summary>查看处理步骤</summary><ol>{[...plan.trace,...(preview?.trace ?? [])].map(line=><li key={line}>{line}</li>)}</ol></details>
   </section>;
 }

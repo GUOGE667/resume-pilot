@@ -3,7 +3,8 @@ import { checkResumeContent } from "./resume-feedback.ts";
 import type { LibraryResult } from "./experience-library.ts";
 
 type Action = "action" | "method" | "result" | "verify" | "skip";
-export type AgentStep = { tool: string; observation: string };
+export type AgentStep = { tool: string; observation: string; ms?:number; kind?: "choice"|"tool" };
+export type ModelTrace = { state:"运行中"|"已完成"|"已取消"|"超时"|"失败"; steps:AgentStep[]; ms:number };
 export type Decision = { task: string; choices: string[] };
 export type Choose = (decision: Decision) => Promise<number>;
 export type AgentResult = { question: string; steps: AgentStep[]; action: Action };
@@ -25,15 +26,19 @@ const actions = {
 export async function runLocalAgent(item: JobRequirement, choose: Choose, signal: AbortSignal,
   report: (steps: AgentStep[]) => void = () => {}, library?: LibraryResult | null): Promise<AgentResult> {
   const steps: AgentStep[] = [];
-  const record = (tool: string, observation: string) => {
-    steps.push({tool,observation});
+  const record = (tool: string, observation: string, timing?:Pick<AgentStep,"ms"|"kind">) => {
+    steps.push({tool,observation,...timing});
     report([...steps]);
   };
-  const ask = async (task: string, choices: string[]) => {
+  // Diagnostics never become part of model input.
+  const observations = () => steps.slice(1).filter(s=>s.kind!=="choice").map(s=>s.observation).join("。");
+  const ask = async (tool:string,task: string, choices: string[]) => {
     signal.throwIfAborted();
+    const start = performance.now();
     const index = await choose({task,choices});
     signal.throwIfAborted();
     if (!Number.isInteger(index) || index < 0 || index >= choices.length) throw new Error("模型选择无效");
+    record(tool,choices[index],{kind:"choice",ms:performance.now()-start});
     return index;
   };
   const current = item.level === "practice" && !library?.currentMismatch;
@@ -84,15 +89,16 @@ export async function runLocalAgent(item: JobRequirement, choose: Choose, signal
   for (let round = 0; round < 2 && tools.size; round++) {
     const available = [...tools.keys()];
     if (round > 0) available.push("结束检查，选择追问");
-    const index = await ask(prefix + steps.slice(1).map(s=>s.observation).join("。") + " 选择最有用的检查。",available);
+    const index = await ask("选择工具",prefix + observations() + " 选择最有用的检查。",available);
     const tool = available[index];
     const inspect = tools.get(tool);
     if (!inspect) { record("模型选择",tool); break; }
-    record(tool,inspect());
+    const start = performance.now();
+    record(tool,inspect(),{kind:"tool",ms:performance.now()-start});
     tools.delete(tool);
   }
   const allowed: Action[] = item.level === "practice" || previous ? ["result","method","action"] : ["action","skip"];
-  const decision = await ask(prefix + steps.slice(1).map(s=>s.observation).join("。") + " 选择下一步。优先追问缺少的信息，不能假设有实践。",
+  const decision = await ask("选择追问",prefix + observations() + " 选择下一步。优先追问缺少的信息，不能假设有实践。",
     allowed.map(a=>actions[a]));
   const proposal = allowed[decision];
   if (gaps.size && !gaps.has(proposal)) {

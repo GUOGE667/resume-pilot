@@ -18,6 +18,11 @@ test("每轮根据观测选择工具，允许提前结束且不把简历原文�
   assert.match(decisions[1].task,/结果缺少/);
   assert(!decisions[1].choices.includes(decisions[0].choices[0]));
   assert.equal(result.steps.at(-1).tool,"结束");
+  assert.equal(result.steps.filter(s=>s.kind==="choice").length,decisions.length);
+  assert.equal(result.steps.filter(s=>s.kind==="tool").length,1);
+  assert(result.steps.filter(s=>s.kind).every(s=>Number.isFinite(s.ms)&&s.ms>=0));
+  assert.doesNotMatch(JSON.stringify(result.steps),/secret|课程列表/);
+  assert.doesNotMatch(decisions[1].task,/检查行动和结果/);
 });
 test("明确否定与冲突不启动推理",async()=>{
   const forbidden=()=>assert.fail("不应请求模型");

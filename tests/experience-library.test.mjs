@@ -17,6 +17,20 @@ const history = (text=quote) => updateActiveDraft(
 const feedback = { role:"前端实习",summary:"补充结果",improvements:["TypeScript 请说明技术取舍。"],strengths:[],actionPlan:[] };
 const notes = addReview([],feedback,"a",saved);
 
+test("运行统计按去重后的候选计算，保留展示截断前总数和真实耗时",()=>{
+  const texts = [quote,quote,"用 TS 开发课程直播播放器。","用 TS 开发看板。",
+    ...[1,2,3,4].map(i=>"用 TS 开发课程筛选表格第"+i+"版。")];
+  const library = retrieveLibrary(buildLibrary(history(texts.join("")),notes),item);
+  const s = library.stats;
+  assert.equal(library.facts.length,3);
+  assert.deepEqual([s.candidates,s.passed,s.pending,s.excluded],[7,5,1,1]);
+  assert.equal(s.best,1);
+  assert(s.scanned>s.candidates && s.rankMs>=0 && s.filterMs>=0);
+  assert.doesNotMatch(JSON.stringify(s),/课程|TS|技术取舍/);
+  const broad = analyzeJobRequirements("熟悉 TS",[])[0];
+  assert.equal(retrieveLibrary(buildLibrary(history(),[]),broad).stats.best,null);
+});
+
 test("同技能不同任务不提供引用，复盘与被否定的细节不解除限制",async()=>{
   const [task] = analyzeJobRequirements("用 TypeScript 开发课程筛选表格",[]);
   const entries = buildLibrary(history("使用 TS 开发看板，但没有开发课程筛选表格。"),notes);

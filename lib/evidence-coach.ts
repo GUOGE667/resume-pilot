@@ -29,7 +29,7 @@ export const reviewTools = {
   ask: nextQuestion,
 };
 type Tool = keyof typeof reviewTools;
-export type Trace = {tool:Tool; outcome:"ok"|"retry"|"failed"; message:string};
+export type Trace = {tool:Tool; outcome:"ok"|"retry"|"failed"; message:string; ms:number};
 
 export function planReview(draft: ResumeDraft, skipped: string[], selected?: string, tools = reviewTools) {
   const events: Trace[] = [];
@@ -51,6 +51,7 @@ export function planReview(draft: ResumeDraft, skipped: string[], selected?: str
     const tool = nextTool();
     if (!tool) break;
     attempts[tool]++;
+    const start = performance.now();
     try {
       let message: string;
       if (tool === "parse") {
@@ -67,13 +68,13 @@ export function planReview(draft: ResumeDraft, skipped: string[], selected?: str
         if (!focus) break;
         question = tools.ask(focus);
         if (!question.trim()) { question = ""; throw new Error("empty question"); }
-        message = "选择追问 · " + focus.label + " · " + evidenceLabels[focus.level];
+        message = "规则提示 · " + focus.label + " · " + evidenceLabels[focus.level];
       }
-      events.push({tool, outcome:"ok", message});
+      events.push({tool, outcome:"ok", message,ms:performance.now()-start});
     } catch {
       const retry = attempts[tool] < 2;
       const name = {parse:"岗位解析",retrieve:"经历检索",ask:"生成追问"}[tool];
-      events.push({tool, outcome:retry ? "retry" : "failed", message:name + (retry ? "失败，重试一次" : "失败，请手动核对")});
+      events.push({tool, outcome:retry ? "retry" : "failed", message:name + (retry ? "失败，重试一次" : "失败，请手动核对"),ms:performance.now()-start});
       if (!retry) break;
     }
   }
@@ -92,10 +93,14 @@ export function previewAddition(draft: ResumeDraft, target: Destination, label: 
   const after = [entry.description, text].filter(Boolean).join("\n");
   if (after.length > 100000) throw new Error("这段经历过长，请精简后重试。");
   const next = { ...draft, [target.kind]: draft[target.kind].map((e,i) => i === target.index ? {...e, description:after} : e) };
+  const start = performance.now();
   const feedback = checkResumeContent({section:target.kind === "projects" ? "project" : "experience", content:text, jobDescription:draft.jobDescription});
+  const checked = performance.now();
   const revised = analyzeDraftJobRequirements(next).find(x => x.label === label);
+  const reviewed = performance.now();
   if (!revised || revised.level === "conflict" || revised.level === "negative")
     throw new Error("原文仍有否定或冲突，请先核对，或跳过该项。");
   return {next, before:entry.description, text, level:revised.level, findings:feedback.findings,
+    durations:[checked-start,reviewed-checked],
     trace:["检查补充内容 · " + feedback.findings.length + " 处建议", "复核 " + label + " · " + evidenceLabels[revised.level], "等待确认 · 原版本保留"]};
 }

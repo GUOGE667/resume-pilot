@@ -4,17 +4,21 @@ import { useEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import type { JobRequirement } from "@/lib/job-match";
 import type { LibraryResult } from "@/lib/experience-library";
-import { runLocalAgent, type AgentStep, type Choose } from "@/lib/local-agent";
+import { runLocalAgent, type AgentStep, type Choose, type ModelTrace } from "@/lib/local-agent";
 
-export function LocalAgent({item,library}: {item:JobRequirement;library:LibraryResult|null}) {
+export function LocalAgent({item,library,onTrace}: {
+  item:JobRequirement;library:LibraryResult|null;onTrace:(trace:ModelTrace)=>void;
+}) {
   const [status,setStatus] = useState("");
   const [question,setQuestion] = useState("");
-  const [steps,setSteps] = useState<AgentStep[]>([]);
+  const active = useRef<{start:number;steps:AgentStep[]}>({start:0,steps:[]});
+  const publish = (state:ModelTrace["state"]) => onTrace({state,steps:active.current.steps,ms:performance.now()-active.current.start});
   const [running,setRunning] = useState(false);
   const current = useRef<AbortController | null>(null);
   useEffect(()=>()=>{ current.current?.abort(); },[]);
   const cancel = () => {
     current.current?.abort();
+    publish("已取消");
     setStatus("已取消，可继续使用上方规则提示。");
     setRunning(false);
   };
@@ -27,13 +31,15 @@ export function LocalAgent({item,library}: {item:JobRequirement;library:LibraryR
     let timeout: number | undefined;
     setStatus("正在准备本地模型…");
     setQuestion("");
-    setSteps([]);
+    active.current = {start:performance.now(),steps:[]};
+    publish("运行中");
     setRunning(true);
     try {
       worker = new Worker("/qwen-worker.mjs",{type:"module"});
       const runner = worker;
       timeout = window.setTimeout(()=>{
         controller.abort();
+        publish("超时");
         setStatus("加载或推理超时，请使用上方规则提示。");
         setRunning(false);
       },240000);
@@ -54,12 +60,18 @@ export function LocalAgent({item,library}: {item:JobRequirement;library:LibraryR
         };
         runner.postMessage(decision);
       });
-      const result = await runLocalAgent(item,choose,signal,setSteps,library);
+      const result = await runLocalAgent(item,choose,signal,steps=>{
+        if (signal.aborted) return;
+        active.current.steps = steps;
+        publish("运行中");
+      },library);
       if (!signal.aborted) {
+        publish("已完成");
         setQuestion(result.question);
         setStatus("已完成 · Qwen2.5 0.5B");
       }
     } catch {
+      if (!signal.aborted) publish("失败");
       if (!signal.aborted) setStatus("本地模型不可用，请检查下载连接或设备内存。上方规则提示仍可使用。");
     } finally {
       window.clearTimeout(timeout);
@@ -76,6 +88,5 @@ export function LocalAgent({item,library}: {item:JobRequirement;library:LibraryR
     </div>
     <div role="status" aria-live="polite">{status}</div>
     {question && <strong>{question}</strong>}
-    {!!steps.length && <ol>{steps.map(({tool,observation},i)=><li key={i}>{tool} · {observation}</li>)}</ol>}
   </details>;
 }

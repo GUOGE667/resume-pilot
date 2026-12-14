@@ -11,9 +11,11 @@ test("工具重试有上限，空 JD 提前退出，失败保留轨迹", () => {
   }});
   assert.deepEqual(plan.events.map(e => e.tool), ["parse","retrieve","retrieve","ask"]);
   assert.equal(plan.events[1].outcome,"retry");
+  assert(plan.events.every(e=>Number.isFinite(e.ms)&&e.ms>=0));
   assert.equal(plan.failed,false);
   const failed = planReview(base, [], undefined, {...reviewTools, ask:()=>""});
   assert.equal(failed.failed,true);
+  assert(failed.events.at(-1).ms>=0);
   assert.deepEqual(failed.events.slice(-2).map(e=>e.outcome),["retry","failed"]);
   assert.equal(planReview({...base,jobDescription:""},[]).events.length,1);
 });
@@ -50,6 +52,8 @@ test("预览只使用所填文本，另存后可切回未变的原版本", () =>
   const draft = structuredClone(base);
   const preview = previewAddition(draft,target,"RAG",text);
   assert.equal(preview.level,"practice");
+  assert.equal(preview.durations.length,2);
+  assert(preview.durations.every(ms=>Number.isFinite(ms)&&ms>=0));
   assert.equal(preview.next.projects[0].description,base.projects[0].description+"\n"+text);
   assert.deepEqual(draft,base);
   const store = updateActiveDraft(duplicateActiveVersion(createVersionStore(base),"changed"),preview.next);

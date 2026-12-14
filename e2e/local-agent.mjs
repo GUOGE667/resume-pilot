@@ -61,9 +61,13 @@ try {
   await panel.getByText("加载并运行本地模型").click();
   await panel.getByText("取消运行").click();
   await expect(panel).toContainText("已取消");
+  const inspector = page.locator(".agent-inspector");
+  await inspector.locator("summary").click();
+  await expect(inspector).toContainText("本地模型 · 已取消");
   load="fail";
   await panel.getByText("重新运行").click();
   await expect(panel).toContainText("本地模型不可用",{timeout:30000});
+  await expect(inspector).toContainText("本地模型 · 失败");
   assert(requests.length>0,"worker did not reach model files");
   await expect(coach.getByRole("textbox")).toBeEnabled();
   load="real";
@@ -71,12 +75,23 @@ try {
   await expect(panel).toContainText(/已完成|本地模型不可用/,{timeout:190000});
   console.log(await panel.innerText(),requests,forbidden);
   await expect(panel).toContainText("已完成");
-  await expect(panel).toContainText("检索经历库");
+  await expect(inspector).toContainText("检索经历库");
+  await expect(inspector).toContainText("本地模型 · 已完成");
+  await expect(inspector).toContainText(/已完成 [23] 次模型选择，执行 [12] 次检查/);
+  await expect(inspector).not.toContainText("本轮未生成追问");
+  await page.setViewportSize({width:1440,height:1400});
+  await inspector.evaluate(el=>el.scrollIntoView({block:"center",behavior:"instant"}));
+  await inspector.screenshot({path:"outputs/trace-model.png"});
   await expect(panel).toContainText("主简历 · 项目 1");
-  if ((await panel.innerText()).includes("结果缺少可核验线索")) {
+  if ((await inspector.innerText()).includes("结果缺少可核验线索")) {
     await expect(panel).toContainText("你怎样验证结果");
   }
   assert.equal(before,await snapshot());
   assert.deepEqual(forbidden,[]);
   await panel.screenshot({path:"outputs/agent.png"});
+  await coach.getByRole("combobox").first().selectOption("React");
+  await inspector.locator("summary").click();
+  await expect(inspector).toContainText("本地模型 · 未运行");
+  await expect(inspector).not.toContainText("选择工具");
+  assert.equal(before,await snapshot());
 } finally {server.close();await browser.close();}

@@ -294,8 +294,27 @@ button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visib
 .local-agent summary span { margin-left: 6px; font-size: .875rem; font-weight: 400; }
 .local-agent[open] > :not(summary):not(:empty) { margin-top: 12px; }
 .local-agent strong { display: block; font-size: 1rem; color: #193e30; }
-.local-agent ol { padding-left: 1.4rem; list-style: decimal; }
-.local-agent li + li { margin-top: .35rem; }
+.coach .agent-inspector { min-width: 0; background: #fffefa; border: 1px solid #b9cdc1; color: #324b40; font-variant-numeric: tabular-nums; }
+.agent-inspector summary { display: flex; align-items: center; gap: 8px; padding: 12px; color: #21503e; flex-wrap: wrap; }
+.agent-inspector summary::-webkit-details-marker { display: none; }
+.agent-inspector summary span { margin-left: auto; font-weight: 600; }
+.agent-inspector summary:hover { background: #e6f0ea; }
+.agent-inspector[open] summary svg:last-child { transform: rotate(180deg); }
+.agent-inspector .trace-body { display: grid; gap: 12px; padding: 0 14px 14px; grid-template-columns: minmax(0,1fr); }
+.agent-inspector .trace-heading, .agent-inspector li { display: flex; justify-content: space-between; gap: 8px; align-items: baseline; flex-wrap: wrap; }
+.agent-inspector .trace-heading { border-top: 1px solid #d9dfd8; padding-top: 12px; color: #193e30; font-size: 1rem; }
+.agent-inspector time { margin-left: auto; font-size: .875rem; white-space: nowrap; color: #405e51; }
+.agent-inspector .trace-list { display: grid; padding: 0 0 0 5px; list-style: none; }
+.agent-inspector li { position: relative; padding: 0 0 12px 16px; border-left: 1px solid #b5cbbd; gap: 2px 10px; display: grid; grid-template-columns: minmax(0,1fr) auto; }
+.agent-inspector li:last-child { padding-bottom: 0; border-color: transparent; }
+.agent-inspector li::before { content: ""; position: absolute; left: -4px; top: .52em; width: 7px; height: 7px; border-radius: 50%; background: #46745d; }
+.agent-inspector .trace-warning { color: #884b14; }
+.agent-inspector .trace-stop { color: #723b0e; padding: 9px 12px; background: #fff2da; border-left: 3px solid #af7226; }
+.agent-inspector .trace-stats { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); margin: 0; background: #eef4ef; padding: 10px 0; }
+.trace-stats div { text-align: center; }
+.trace-stats div + div { border-left: 1px solid #c7dacf; }
+.trace-stats dd { font-weight: 650; font-size: 1.25rem; margin: 0; color: #193e30; }
+.agent-inspector small { border-top: 1px solid #d9dfd8; padding-top: 10px; }
 .coach-preview { display: grid; gap: 10px; padding: 14px; background: white; white-space: pre-wrap; }
 .coach-preview ins { text-decoration: none; padding: 8px; color: #205139; background: #e0f3e6; }
 .coach [role="alert"] { color: #913c22; }
