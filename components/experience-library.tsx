@@ -9,15 +9,23 @@ import { libraryGuidance, type LibraryResult, type ReviewNote } from "@/lib/expe
 export function ExperienceLibrary({result, skill, onUse}: {
   result: LibraryResult; skill: string; onUse?: (text:string,source:string)=>void;
 }) {
-  const {facts, advice, cautions} = result;
+  const {facts, advice, cautions, uncertain} = result;
   return <section className="experience-library" aria-label="个人经历库">
     <header><BookOpen size={18} aria-hidden="true"/><strong>个人经历库</strong><span>{skill}</span></header>
+    {result.taskMissing && <strong className="library-missing">任务证据不足</strong>}
     <p>{libraryGuidance(result)}</p>
     {facts.map(hit=><article key={"fact:"+hit.text}>
       <small>{hit.current ? "当前版" : "历史版"} · {hit.source}</small>
       <blockquote>{hit.text}</blockquote>
       {!hit.current && onUse && <Button variant="outline" onClick={()=>onUse(hit.text,hit.source)}>引用到补充框</Button>}
     </article>)}
+    {!!uncertain.length && <details>
+      <summary>部分词语相同 · 待核对（{uncertain.length}）</summary>
+      <p>这些描述可能涉及其他任务，仅供回忆，不提供直接引用。</p>
+      {uncertain.map(hit=><article key={hit.text}>
+        <small>{hit.source}</small><blockquote>{hit.text}</blockquote>
+      </article>)}
+    </details>}
     {advice.map(hit=><article className="library-advice" key={"advice:"+hit.text}>
       <small>复盘建议 · {hit.source} · {new Date(hit.saved).toLocaleDateString("zh-CN")}</small>
       <blockquote>{hit.text}</blockquote>

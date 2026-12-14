@@ -3,7 +3,7 @@ import {createHash} from "node:crypto";
 import {readFileSync, writeFileSync} from "node:fs";
 import {resolve} from "node:path";
 import {analyzeJobRequirements} from "../lib/job-match.ts";
-import {retrieveLibrary} from "../lib/experience-library.ts";
+import {rankLibrary, retrieveLibrary} from "../lib/experience-library.ts";
 import {summarize} from "./retrieval-metrics.mjs";
 
 const hash = data => createHash("sha256").update(data).digest("hex");
@@ -86,7 +86,7 @@ function evaluate(sources) {
     }
     // The corpus has no duplicates, current drafts or shared version IDs. Single-source
     // eligibility therefore matches the production filter before its top-three limit.
-    const pool = sources.filter(s=>retrieveLibrary([s],item).facts.length);
+    const pool = sources.filter(s=>rankLibrary([s],item).facts.length);
     assert.equal(pool.length,5,"Unexpected eligible candidate count for "+id);
     for (const candidate of pool) {
       // Fixtures 6, 7, 8 in each skill are a plan, denial and interview advice.
@@ -96,7 +96,7 @@ function evaluate(sources) {
       .sort((a,b)=>b.value-a.value).slice(0,3).map(s=>s.id);
     const query = tokens(jd);
     const keyword = ranked(text=>[...tokens(text)].filter(t=>query.has(t)).length);
-    const bm25 = retrieveLibrary(sources,item).facts.map(hit=>hit.source);
+    const bm25 = rankLibrary(sources,item).facts.slice(0,3).map(hit=>hit.source);
     assert(bm25.every(key=>pool.some(s=>s.source===key)));
     assert.equal(bm25.length,Math.min(pool.length,3));
     const row = {id,group,relevant:gold,keyword,bm25};
@@ -108,6 +108,18 @@ function evaluate(sources) {
   });
 }
 const results = evaluate(sources);
+const filtered = results.map((row,i)=>{
+  const {skill,jd} = queries[i];
+  const item = analyzeJobRequirements(jd,[]).find(it=>it.label===skill);
+  const {facts,uncertain} = retrieveLibrary(sources,item);
+  return {...row,ranked:facts.map(hit=>hit.source),review:uncertain.map(hit=>hit.source)};
+});
+const metrics = summarize(filtered);
+const visible = summarize(filtered.map(r=>({...r,ranked:[...r.ranked,...r.review].slice(0,3)})));
+console.log("Including manual review (first three)",visible);
+const missed = filtered.filter(r=>r.relevant.length && !r.ranked.length).map(r=>r.id);
+console.log("任务过滤后",metrics,"有答案但拒绝",missed,"无答案仍返回",
+  filtered.filter(r=>!r.relevant.length && r.ranked.length).map(r=>r.id));
 const reverse = evaluate([...sources].reverse());
 const summary = {};
 for(const method of methods) {
@@ -138,4 +150,6 @@ if(process.argv.includes("--check")) {
     assert.deepEqual(row,withVectors?{...base,bge}:base,row.id);
   });
   console.log("Matched saved rankings:",methods.join(", "));
+  assert(visible.first>=28 && visible.falseReturns<=2,"检查含手动核对的前三条材料");
+  assert(metrics.first>=24 && metrics.falseReturns===0,"检查可直接引用的漏检与误推荐");
 }

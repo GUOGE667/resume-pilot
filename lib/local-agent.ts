@@ -36,7 +36,8 @@ export async function runLocalAgent(item: JobRequirement, choose: Choose, signal
     if (!Number.isInteger(index) || index < 0 || index >= choices.length) throw new Error("模型选择无效");
     return index;
   };
-  const previous = item.level === "practice" ? undefined :
+  const current = item.level === "practice" && !library?.currentMismatch;
+  const previous = current ? undefined :
     library?.facts.find(hit=>!hit.current && hit.kind !== "review" && hit.level==="practice");
   const advice = library?.advice[0];
   const finish = (action: Action): AgentResult => {
@@ -48,6 +49,10 @@ export async function runLocalAgent(item: JobRequirement, choose: Choose, signal
   record("检索依据", item.label + " · " + evidenceLabels[item.level]);
   if (item.level === "negative") return finish("skip");
   if (item.level === "conflict") return finish("verify");
+  if (library?.taskMissing) {
+    record("核对岗位任务","任务证据不足，停止引用和追问");
+    return finish("skip");
+  }
 
   // Pass only derived categories to Qwen. User-controlled source names, quotes and
   // interview notes stay outside the prompt, even if they contain instructions.
@@ -57,7 +62,7 @@ export async function runLocalAgent(item: JobRequirement, choose: Choose, signal
       : /方案|取舍|方法|技术/.test(advice.text) ? "技术方法" : "个人行动";
     record("复盘建议","可关注" + theme + "，仅供参考");
   }
-  const quote = item.level === "practice" ? item.evidence?.excerpt ?? "" : previous?.text ?? "";
+  const quote = current ? item.evidence?.excerpt ?? "" : previous?.text ?? library?.facts[0]?.text ?? "";
   const tools = new Map<string, () => string>();
   const gaps = new Set<Action>();
   if (quote.length >= 10 && (item.level === "practice" || previous)) {
@@ -73,7 +78,7 @@ export async function runLocalAgent(item: JobRequirement, choose: Choose, signal
   }
   if (previous) tools.set("核对经历来源", () => previous.kind === "project" ? "历史项目 · 待本人核实" : "历史实习 · 待本人核实");
   else if (item.evidence) tools.set("核对经历来源", () => item.evidence!.section + " · " + evidenceLabels[item.level]);
-  tools.set("检查岗位要求", () => item.label + " · " + (item.level === "practice" ? "核实实践细节" : "先确认是否实际做过"));
+  tools.set("检查岗位要求", () => item.label + " · " + (current ? "核实实践细节" : "先确认是否实际做过"));
   const prefix = "技能：" + item.label + "。简历：" + evidenceLabels[item.level] + "。";
   // Each inspection is consumed once. Up to two inspections + one question.
   for (let round = 0; round < 2 && tools.size; round++) {

@@ -17,7 +17,7 @@
     "test:library": "node e2e/experience-library.mjs",
     "test:match": "node --experimental-strip-types --test tests/job-match.test.mjs",
     "eval:match": "node --experimental-strip-types evals/benchmark.mjs --check",
-    "eval:retrieval": "node --experimental-strip-types evals/retrieval.mjs --check",
+    "eval:retrieval": "node --experimental-strip-types evals/retrieval.mjs --check && node --experimental-strip-types evals/relevance.mjs",
     "eval:retrieval:bge": "node --experimental-strip-types evals/retrieval.mjs --vectors --check",
     "eval:agent": "node --experimental-strip-types evals/agent.mjs",
     "test:agent-browser": "node e2e/local-agent.mjs",

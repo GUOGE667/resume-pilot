@@ -1,4 +1,5 @@
 import { evidenceForSkill, type JobRequirement } from "./job-match.ts";
+import { taskTerms, coversTask, taskCoverage, reviewCoverage, minimumCoverage } from "./task-relevance.ts";
 import type { ResumeVersionStore } from "./resume-versions.ts";
 import type { ResumeDraft } from "./resume-backup.ts";
 
@@ -15,7 +16,8 @@ export type Source = {
   versionId?: string;
 };
 export type LibraryHit = Source & { level: JobRequirement["level"]; score: number };
-export type LibraryResult = { facts: LibraryHit[]; advice: LibraryHit[]; cautions: LibraryHit[] };
+export type LibraryResult = { facts: LibraryHit[]; advice: LibraryHit[]; cautions: LibraryHit[];
+  uncertain: LibraryHit[]; taskMissing: boolean; currentMismatch: boolean };
 
 export function addReview(notes: ReviewNote[], feedback: Feedback, id: string, saved: string) {
   const lines = [...new Set([feedback.summary,...feedback.improvements,...feedback.actionPlan,...feedback.strengths]
@@ -84,7 +86,8 @@ function terms(text:string) {
   return words;
 }
 
-export function retrieveLibrary(entries:Source[], item: JobRequirement): LibraryResult {
+// Ranking only. Retain the original BM25 baseline for offline comparisons.
+export function rankLibrary(entries:Source[], item: JobRequirement) {
   const query = new Set(terms(item.jdExcerpt));
   const df = new Map<string,number>();
   const docs = entries.flatMap(entry=>{
@@ -111,7 +114,7 @@ export function retrieveLibrary(entries:Source[], item: JobRequirement): Library
     }
     return {...entry,level,score};
   }).sort((a,b)=>Number(b.current)-Number(a.current) || b.score-a.score || Date.parse(b.saved)-Date.parse(a.saved));
-  const result:LibraryResult={facts:[],advice:[],cautions:[]};
+  const result:{facts:LibraryHit[];advice:LibraryHit[];cautions:LibraryHit[]}={facts:[],advice:[],cautions:[]};
   const seen = new Set<string>();
   for (const hit of ranked) {
     const key = (hit.kind==="review" ? "review:" : "resume:") + normalize(hit.text);
@@ -123,10 +126,26 @@ export function retrieveLibrary(entries:Source[], item: JobRequirement): Library
   // Prefer new material while retaining current-version citations for verification.
   result.facts.sort((a,b)=>Number(a.current)-Number(b.current));
   result.advice.sort((a,b)=>Number(a.level==="missing")-Number(b.level==="missing"));
-  return {facts: result.facts.slice(0,3), advice:result.advice.slice(0,2), cautions:result.cautions.slice(0,2)};
+  return result;
+}
+
+export function retrieveLibrary(entries:Source[], item: JobRequirement): LibraryResult {
+  const {facts,advice,cautions} = rankLibrary(entries,item);
+  const task = taskTerms(item);
+  const relevant:LibraryHit[] = [], uncertain:LibraryHit[] = [];
+  for (const hit of facts) {
+    const score = taskCoverage(task,hit.text);
+    if (score>=minimumCoverage) relevant.push(hit);
+    else if (score>=reviewCoverage) uncertain.push(hit);
+  }
+  const currentMismatch = item.level==="practice" && !coversTask(task,item.evidence?.excerpt ?? "");
+  const taskMissing = !!task.size && !relevant.length && (item.level!=="practice" || currentMismatch);
+  return {facts:relevant.slice(0,3),advice:advice.slice(0,2),cautions:cautions.slice(0,2),
+    uncertain:uncertain.slice(0,3),taskMissing,currentMismatch};
 }
 
 export function libraryGuidance(result:LibraryResult) {
+  if (result.taskMissing) return "没有找到足以支持这项任务的原句，暂不推荐引用。做过类似工作时，可以手动补充具体做法，也可以跳过。";
   const first = result.facts[0];
   if (first && !first.current) return "旧版有相关描述。请核对是否属于同一段经历，再补充你的贡献和验收方式。";
   if (first) return "当前版本已有实践描述。可以核对验证方法或交付结果。";

@@ -912,7 +912,7 @@ export default function Home() {
                           {item.contrary && <p>{item.contrary.section} · {item.contrary.excerpt}</p>}
                         </li>)}
                       </ul>}
-                  <p className="match-disclaimer">只统计有具体行动的描述。求职方向不计入，技能清单仅作参考。规则可能误判，请核对原文。最多展示 12 项。</p>
+                  <p className="match-disclaimer">这里统计技能实践，具体任务是否匹配请看下方经历库。求职方向不计入，技能清单仅作参考。最多展示 12 项。</p>
                 </div>
                 {jobRequirements.length > 0 && <EvidenceCoach key={currentVersion.id + currentVersion.updatedAt} draft={draft} library={library} onSave={saveEvidence} />}
                 {reviews.error && <p role="alert">已保存的面试复盘无法读取，请检查本机存储。</p>}

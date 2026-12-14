@@ -17,13 +17,47 @@ const history = (text=quote) => updateActiveDraft(
 const feedback = { role:"前端实习",summary:"补充结果",improvements:["TypeScript 请说明技术取舍。"],strengths:[],actionPlan:[] };
 const notes = addReview([],feedback,"a",saved);
 
+test("同技能不同任务不提供引用，复盘与被否定的细节不解除限制",async()=>{
+  const [task] = analyzeJobRequirements("用 TypeScript 开发课程筛选表格",[]);
+  const entries = buildLibrary(history("使用 TS 开发看板，但没有开发课程筛选表格。"),notes);
+  const result = retrieveLibrary(entries,task);
+  assert.equal(result.taskMissing,true);
+  assert.equal(result.facts.length,0);
+  assert.equal(result.uncertain.length,0);
+  const agent = await runLocalAgent(task,()=>assert.fail("不该调用模型"),new AbortController().signal,undefined,result);
+  assert.equal(agent.action,"skip");
+  assert.doesNotMatch(agent.question,/主简历/);
+});
+
+test("仅局部重合的经历只能人工查看，证据充分时可直接引用",()=>{
+  const result = retrieveLibrary(buildLibrary(history("用 TS 开发课程直播播放器。"+quote),[]),item);
+  assert.deepEqual(result.facts.map(hit=>hit.text),[quote]);
+  assert.deepEqual(result.uncertain.map(hit=>hit.text),["用 TS 开发课程直播播放器。"]);
+  assert.equal(result.taskMissing,false);
+});
+
+test("当前版同技能不同任务不代替旧版，技能清单与相邻分句不引入任务限制",async()=>{
+  const current = "使用 TS 开发看板。";
+  const [task] = analyzeJobRequirements(item.jdExcerpt,[{section:"项目经历",excerpt:current}]);
+  const entries = buildLibrary(updateActiveDraft(history(),draft(current)),[]);
+  const library = retrieveLibrary(entries,task);
+  assert.equal(library.currentMismatch,true);
+  const result = await runLocalAgent(task,async()=>0,new AbortController().signal,undefined,library);
+  assert.match(result.question,/主简历/);
+  const [general] = analyzeJobRequirements("熟悉 TypeScript、React，使用 Python 清洗日志",[]);
+  assert.equal(retrieveLibrary(entries,general).facts.length,2);
+});
+
 test("按技能别名和 JD 上下文找回原句，保留实习出处，删除版本后不残留",()=>{
   const store = history("用 TS 开发注册页面。"+quote);
   store.versions[0].draft.experiences.push({company:"实习单位",description:"用 TS 维护后台。"});
   const result = retrieveLibrary(buildLibrary(store,[]),item);
   assert.equal(result.facts[0].text,quote);
   assert.equal(result.facts[0].source,"主简历 · 项目 1 · 课程平台");
-  assert.ok(result.facts.some(f=>f.source.includes("实习单位")));
+  assert.equal(result.facts.length,1);
+  assert.equal(result.uncertain.length,0);
+  const [broad] = analyzeJobRequirements("熟悉 TypeScript",[]);
+  assert.ok(retrieveLibrary(buildLibrary(store,[]),broad).facts.some(f=>f.source.includes("实习单位")));
   assert.deepEqual(retrieveLibrary(buildLibrary(deleteInactiveVersion(store,"base"),[]),item).facts,[]);
 });
 

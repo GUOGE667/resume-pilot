@@ -284,6 +284,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visib
 .experience-library header span { margin-left: auto; font-weight: 600; font-size: .9rem; }
 .experience-library article, .review-shelf article { display: grid; grid-template-columns: minmax(0, 1fr); justify-items: start; gap: 8px; padding: 12px 0 2px; border-top: 1px solid #d9dfd8; }
 .experience-library .library-advice blockquote { border-color: #a07443; }
+.experience-library .library-missing { color: #774412; background: #fff2da; padding: 8px 12px; border-left: 3px solid #af7226; }
 .experience-library blockquote, .review-shelf p { max-height: 12rem; overflow: auto; max-width: 100%; font-size: 1rem; }
 .experience-library summary, .review-shelf summary { cursor: pointer; color: #31594b; font-weight: 650; }
 .review-shelf p { color: #475467; margin: 8px 0; line-height: 1.6; }

@@ -127,6 +127,20 @@ export function evidenceForSkill(label: string, section: ResumeEvidence) {
   return definition ? findEvidence([section], definition.aliases).level : "missing";
 }
 
+// Isolate the selected requirement so adjacent skills do not become task clues.
+export function taskClause(item: JobRequirement) {
+  const skill = REQUIREMENTS.find(x=>x.label===item.label);
+  if (!skill) return "";
+  const clause = item.jdExcerpt.split(CLAUSE_BREAK)
+    .find(part=>allMentions(part,skill.aliases).some(hit=>!isNegated(part,hit)));
+  if (!clause) return "";
+  let task = clause;
+  for (const {aliases} of REQUIREMENTS) {
+    for (const alias of aliases) task = task.replace(mentionPattern(alias)," ");
+  }
+  return task;
+}
+
 function isNegated(text: string, mention: { index: number; length: number }): boolean {
   let start = 0;
   let end = text.length;

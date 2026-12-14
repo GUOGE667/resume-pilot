@@ -47,11 +47,11 @@ export function EvidenceCoach({draft, library, onSave}: {draft:ResumeDraft; libr
         {plan.pending.map(x=><option key={x.label} value={x.label}>{x.label} · {evidenceLabels[x.level]}</option>)}
       </select>
     </label>
-    <p>{plan.question}</p>
+    <p>{result?.currentMismatch ? "当前原文能说明用过该技能，但还需核对是否做过岗位要求的具体任务。" : plan.question}</p>
     {item.evidence && <blockquote>{item.evidence.section} · {item.evidence.excerpt}</blockquote>}
     {item.contrary && <blockquote>{item.contrary.section} · {item.contrary.excerpt}</blockquote>}
     {!preview && result && <ExperienceLibrary result={result} skill={item.label} onUse={editable && options.length ? cite : undefined}/>}
-    {editable && !preview && <LocalAgent key={JSON.stringify([item.label,result?.advice.map(x=>x.saved),result?.facts.map(x=>x.source)])} item={item} library={result}/>}
+    {editable && !preview && !result?.taskMissing && <LocalAgent key={JSON.stringify([item.label,result?.advice.map(x=>x.saved),result?.facts.map(x=>x.source)])} item={item} library={result}/>}
     {editable && (!options.length ? <p>请先到「项目」或「经历」添加一个条目。</p> : <>
       <label className="field"><span>补充到</span>
         <select value={position} disabled={!!preview} onChange={e=>{setTarget(Number(e.target.value));setError("");}}>

@@ -1,0 +1,41 @@
+split	skill	jd	evidence	target
+dev	Vue	用 Vue 搭建审批流程图	用 Vue 开发审批流程可视化组件。	1
+dev	Vue	用 Vue 搭建审批流程图	用 Vue 开发门店预约列表。	0
+dev	Git	使用 Git 维护发布分支	用 Git 管理版本分支。	1
+dev	Git	使用 Git 维护发布分支	使用 Git 管理项目代码。	0
+dev	MySQL	优化 MySQL 慢查询	为 MySQL 慢查询设计索引。	1
+dev	MySQL	优化 MySQL 慢查询	用 MySQL 实现数据归档。	0
+dev	Java	使用 Java 设计订单状态机	用 Java 实现订单状态流转。	1
+dev	Java	使用 Java 设计订单状态机	用 Java 开发订单导出工具。	0
+dev	Linux	在 Linux 配置磁盘容量告警	为 Linux 服务器配置磁盘告警。	1
+dev	Linux	在 Linux 配置磁盘容量告警	在 Linux 上配置定时任务。	0
+dev	Next.js	用 Next.js 实现服务端渲染	用 NextJS 实现 SSR。	1
+dev	Next.js	用 Next.js 实现服务端渲染	使用 Next.js 开发客服聊天功能。	0
+dev	Vue	使用 Vue 实现拖动调整卡片排列顺序	用 Vue 开发卡片拖拽排序。	1
+dev	Vue	使用 Vue 实现拖动调整卡片排列顺序	用 Vue 实现支付表单。	0
+dev	Git	使用 Git 恢复历史提交中的代码	使用 Git 管理提交记录并恢复旧版。	1
+dev	Git	使用 Git 恢复历史提交中的代码	用 Git 管理团队排班。	0
+dev	MySQL	用 MySQL 减少报表加载时间	为 MySQL 报表查询添加索引并验证提速。	1
+dev	MySQL	用 MySQL 减少报表加载时间	使用 MySQL 实现优惠券核销。	0
+dev	Linux	用 Linux 轮换并压缩过期日志	在 Linux 编写日志归档脚本。	1
+dev	Linux	用 Linux 轮换并压缩过期日志	在 Linux 上配置防火墙。	0
+test	PostgreSQL	用 PostgreSQL 配置读写分离	在 Postgres 集群实现读写分离。	1
+test	PostgreSQL	用 PostgreSQL 配置读写分离	为 PostgreSQL 配置全量备份。	0
+test	Node.js	用 Node.js 开发聊天消息推送	使用 NodeJS 开发实时聊天消息服务。	1
+test	Node.js	用 Node.js 开发聊天消息推送	用 Node.js 开发消息统计接口。	0
+test	FastAPI	用 FastAPI 开发文件上传接口	使用 FastAPI 实现分片上传。	1
+test	FastAPI	用 FastAPI 开发文件上传接口	用 FastAPI 实现评论接口。	0
+test	AWS	在 AWS 配置对象存储	使用 AWS 搭建 S3 文件桶。	1
+test	AWS	在 AWS 配置对象存储	在 AWS 上部署数据库实例。	0
+test	Spring Boot	用 Spring Boot 实现用户身份认证	用 SpringBoot 接入身份认证服务。	1
+test	Spring Boot	用 Spring Boot 实现用户身份认证	用 Spring Boot 开发用户画像模块。	0
+test	JavaScript	使用 JavaScript 实现图片懒加载	用 JS 开发图片懒加载组件。	1
+test	JavaScript	使用 JavaScript 实现图片懒加载	使用 JavaScript 实现图片裁剪功能。	0
+test	PyTorch	用 PyTorch 训练文本分类模型	基于 PyTorch 训练文本情感分类器。	1
+test	PyTorch	用 PyTorch 训练文本分类模型	基于 PyTorch 训练图像分割模型。	0
+test	LangChain	使用 LangChain 实现对话记忆	用 LangChain 管理多轮对话记忆。	1
+test	LangChain	使用 LangChain 实现对话记忆	使用 LangChain 开发网页摘要应用。	0
+test	MCP	使用 MCP 接入日历查询	用 Model Context Protocol 开发日历查询工具。	1
+test	MCP	使用 MCP 接入日历查询	使用 MCP 接入天气查询工具。	0
+test	机器学习	用机器学习预测用户流失	用机器学习构建客户流失预测模型。	1
+test	机器学习	用机器学习预测用户流失	用机器学习开发商品推荐服务。	0
