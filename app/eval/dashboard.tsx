@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
-import Link from "next/link";
 import {
   Check, ChevronDown, CircleAlert, Download, FileText, FlaskConical, Link2, Minus, Play,
   RotateCw, ShieldCheck, X,
@@ -29,6 +28,8 @@ const labels:Record<Outcome,string> = {
 };
 const percentage = (rate:number|null) => rate===null ? "—" : +(rate*100).toFixed(2)+"%";
 const reportUrl = "https://github.com/GUOGE667/resume-pilot/blob/main/docs/RETRIEVAL.md";
+// Use a full document navigation. The editor initializes the local workspace on load.
+const editorUrl = "/";
 const subscribe = () => () => {};
 
 function CaseLink({id,method,mode}:{id:string;method:Method;mode:"filter"|"rank"}) {
@@ -159,8 +160,8 @@ export default function EvaluationDashboard() {
 
   return <main className="ev">
     <header className="ev-head"><div className="ev-wrap">
-      <Link className="brand" href="/" prefetch={false} aria-label="ResumePilot 首页"><span className="brand-mark"><FileText size={19}/></span>ResumePilot</Link>
-      <nav><Link href="/" prefetch={false}>简历编辑器</Link><a aria-current="page" href="#comparison">评测看板</a></nav>
+      <a className="brand" href={editorUrl} aria-label="ResumePilot 首页"><span className="brand-mark"><FileText size={19}/></span>ResumePilot</a>
+      <nav><a href={editorUrl}>简历编辑器</a><a aria-current="page" href="#comparison">评测看板</a></nav>
       <a className="ev-report" href={reportUrl} target="_blank" rel="noopener noreferrer">实验报告</a>
     </div></header>
     <div className="ev-wrap">
