@@ -1,6 +1,6 @@
 # ResumePilot · 简历编辑器
 
-[在线站点](https://resumepilot-ai-career.guolinghao6.chatgpt.site/) · [配套面试训练 EchoHire](https://github.com/GUOGE667/echohire-ai-interview)
+[在线站点](https://resumepilot-ai-career.guolinghao6.chatgpt.site/) · [Agent 检索评测看板](https://resumepilot-ai-career.guolinghao6.chatgpt.site/eval) · [配套面试训练 EchoHire](https://github.com/GUOGE667/echohire-ai-interview)
 
 ResumePilot 帮助学生整理个人经历，对照目标岗位修改简历，并将简历带入 EchoHire 做模拟面试。面试反馈可以带回简历编辑页形成修改线索。公开站点无需 ChatGPT 登录。
 
@@ -11,6 +11,8 @@ ResumePilot 帮助学生整理个人经历，对照目标岗位修改简历，�
 打开「岗位匹配」查看每条岗位要求对应的原文。工作流按当前证据选择追问，支持跳过、预览、复核和确认另存。展开[「Agent 运行记录」](docs/PORTFOLIO.md#演示-agent-运行记录)可查看候选分布、暂停原因、工具调用和耗时。面板只保留当前要求的最近一轮模型运行。线上使用本地规则，BGE 向量检索用于离线对照实验。在 50 组虚构测试样本上，实践分级的 F1 为 0.919，关键词基线为 0.621。结果仅适用于这组短句。
 
 ### 经历检索效果
+
+在[交互看板](https://resumepilot-ai-career.guolinghao6.chatgpt.site/eval)选择技能，比较筛选前后的首位命中、前三条召回和无答案误返回。点击色块可以查看逐题原文并复制案例链接。访客可在浏览器里复测关键词、BM25 和证据筛选，BGE 排名取自已校验的离线快照。看板仅使用虚构样本，无需上传简历或下载模型。
 
 在 [50 条虚构岗位查询与 80 条材料的对照实验](docs/RETRIEVAL.md)中，40 条有答案的查询里，关键词与线上 BM25 各有 36 条首位命中，离线 BGE 重排有 38 条。另 10 条只有同技能经历、缺少具体任务证据，三种方法均返回了候选，引用前仍需本人核对。运行 `npm run eval:retrieval` 可复查关键词与 BM25 的逐条排名。
 

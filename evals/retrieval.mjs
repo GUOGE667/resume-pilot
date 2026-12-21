@@ -5,6 +5,7 @@ import {resolve} from "node:path";
 import {analyzeJobRequirements} from "../lib/job-match.ts";
 import {rankLibrary, retrieveLibrary} from "../lib/experience-library.ts";
 import {summarize} from "./retrieval-metrics.mjs";
+import {tokens} from "../lib/replay-evaluation.ts";
 
 const hash = data => createHash("sha256").update(data).digest("hex");
 function table(file,header) {
@@ -43,15 +44,6 @@ const sources = corpus.map(({kind,id,text})=>{
     current:false,saved:"2026-01-01T00:00:00Z",tie:hash(text)};
 }).sort((a,b)=>a.tie<b.tie?-1:a.tie>b.tie?1:0);
 
-function tokens(text) {
-  const terms = new Set();
-  for (const [word] of text.normalize("NFKC").toLowerCase().matchAll(/[a-z][a-z0-9.+#-]*|\p{Script=Han}+/gu)) {
-    if (/^[a-z]/.test(word)) terms.add(word.replace(/\.$/,""));
-    else for(let i=1;i<word.length;i++) terms.add(word.slice(i-1,i+1));
-  }
-  return terms;
-}
-
 async function encode(texts) {
   const path = resolve("outputs/bge/onnx/model_quantized.onnx");
   const digest = hash(readFileSync(path));
@@ -72,6 +64,8 @@ async function encode(texts) {
 }
 
 const withVectors = process.argv.includes("--vectors");
+const writeDashboard = process.argv.includes("--dashboard-write");
+assert(!writeDashboard || process.argv.includes("--check"),"Use --check --dashboard-write to validate rankings before exporting");
 const vectors = withVectors ? await encode([...sources.map(s=>s.text),...queries.map(q=>q.jd)]) : null;
 const methods = ["keyword","bm25",...(withVectors?["bge"]:[])];
 function evaluate(sources) {
@@ -152,4 +146,32 @@ if(process.argv.includes("--check")) {
   console.log("Matched saved rankings:",methods.join(", "));
   assert(visible.first>=28 && visible.falseReturns<=2,"检查含手动核对的前三条材料");
   assert(metrics.first>=24 && metrics.falseReturns===0,"检查可直接引用的漏检与误推荐");
+
+  // Export only the synthetic fixtures and ranked IDs. A normal CI run has no
+  // model weights, so check the saved vector rankings against the same candidate
+  // pool and summary. --vectors --check also reproduces all embeddings above.
+  const dashboard = {
+    dataset:report.dataset,
+    docs:Object.fromEntries(corpus.map(d=>[d.id,d.text])),
+    sources:sources.map(({source,kind,text,versionId,current,saved})=>({
+      source,kind,text,...(versionId ? {versionId} : {}),current,saved,
+    })),
+    queries:filtered.map(({id,group,relevant,keyword,bm25,ranked:direct,review},i)=>{
+      const {skill,jd} = queries[i];
+      const item = analyzeJobRequirements(jd,[]).find(it=>it.label===skill);
+      const eligible = new Set(rankLibrary(sources,item).facts.map(hit=>hit.source));
+      const bge = expected.results[i].bge;
+      assert(Array.isArray(bge) && bge.length===3 && bge.every(key=>eligible.has(key)),id);
+      assert.equal(new Set([...direct,...review]).size,direct.length+review.length,id);
+      assert([...direct,...review].every(key=>eligible.has(key)),id);
+      return {id,skill,group,jd,relevant,keyword,bm25,bge,direct,review};
+    }),
+  };
+  const savedBge = summarize(dashboard.queries.map(q=>({relevant:q.relevant,ranked:q.bge})));
+  for(const [metric,value] of Object.entries(savedBge)) assert.equal(value,expected.summary.bge[metric],metric);
+  const dashboardFile = new URL("./dashboard.json",import.meta.url);
+  if(writeDashboard) writeFileSync(dashboardFile,JSON.stringify(dashboard)+"\n");
+  assert.deepEqual(JSON.parse(readFileSync(dashboardFile,"utf8")),dashboard,
+    "Dashboard drift. Review the changes, then run node --experimental-strip-types evals/retrieval.mjs --check --dashboard-write");
+  console.log("Dashboard verified:",dashboard.queries.length,"queries,",dashboard.sources.length,"sources");
 }

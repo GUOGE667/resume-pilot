@@ -3,6 +3,7 @@
 import { type ChangeEvent, useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import {
   ArrowUpRight,
+  ChartColumn,
   BriefcaseBusiness,
   Check,
   Camera,
@@ -684,6 +685,7 @@ export default function Home() {
           {saveError ? "本地保存失败" : `${currentVersion.name} · ${pristineExample ? "虚构演示样本" : saved ? "已保存在当前浏览器" : "有未保存的修改"}`}
         </div>
         <div className="top-actions">
+          <a className="dashboard-entry" href="/eval" target="_blank" rel="noopener noreferrer" aria-label="评测看板（新窗口）"><ChartColumn size={16}/><span>评测看板</span></a>
           <Button variant="ghost" onClick={saveDraft}><Save />保存</Button>
           <DropdownMenu>
             <DropdownMenuTrigger asChild>

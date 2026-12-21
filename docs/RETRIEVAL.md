@@ -4,6 +4,14 @@
 
 [查询及预设答案](../evals/retrieval-queries.tsv) · [原句及出处](../evals/retrieval-docs.tsv) · [逐条排名](../evals/retrieval-results.json) · [运行脚本](../evals/retrieval.mjs)
 
+## 交互看板与自动检查
+
+[打开评测看板](https://resumepilot-ai-career.guolinghao6.chatgpt.site/eval)。本页主实验的 50 条查询与 80 条虚构材料用于看板，后文的单候选对照另行统计。按技能筛选时，对比图和逐题矩阵同步切换。选择格子可对照三个方案的标注、排名与原句，错例导航包含首位未命中和无答案误返回。导出的 JSON 包含当前环节、技能、指标、逐题排名与虚构材料字典。
+
+点击「本机复测」会用[浏览器评测代码](../lib/replay-evaluation.ts)复跑全部 50 题，校验关键词、BM25、直接引用、待核对四组有序 ID。BGE 保留离线快照。页面不使用个人简历。使用 `npm run eval:retrieval` 或 CI 可校验[看板数据](../evals/dashboard.json)和脚本计算结果一致。若有预期变更，核实测试数据和排序快照后执行 `npm run eval:dashboard` 再生成看板数据。运行 `npm run eval:retrieval:bge` 可用本机权重复测离线向量排名。
+
+在 5173 端口启动开发服务，按[作品集说明](PORTFOLIO.md)准备同级 EchoHire 的 Playwright 依赖，再执行 `npm run test:dashboard`，覆盖筛选、案例深链接、下载、本机复测、简历数据隔离以及手机布局。
+
 ## 任务证据不足时如何处理
 
 网站先做技能分级和 BM25 排序，再按[任务词覆盖率](../lib/task-relevance.ts)筛选每一条实践。只有技能要求时保留原来的流程。遇到具体任务，取所选技能所在的 JD 分句，移除已知技能名和通用动词，计算原文覆盖了多少不同的英文词和相邻汉字对。覆盖率衡量词面重合，不能解释为答对的概率。

@@ -67,6 +67,21 @@ button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visib
 .status-dot.saved { background: #12b76a; }
 .status-dot.error { background: #b44538; }
 .top-actions { justify-self: end; display: flex; gap: 6px; }
+.dashboard-entry { display: inline-flex; align-items: center; gap: 6px; padding: 0 10px; font-size: .875rem; white-space: nowrap; color: #254e41; font-weight: 600; border-radius: 4px; }
+.dashboard-entry:hover { background: #e2ebe5; }
+@media (max-width: 1020px) {
+  .topbar { grid-template-columns: auto 1fr; }
+  .topbar .document-status { display: none; }
+}
+@media (max-width: 540px) {
+  .dashboard-entry { padding: 0 3px; font-size: .8rem; }
+  .dashboard-entry svg, .topbar .brand-mark { display: none; }
+  .topbar .top-actions { gap: 2px; }
+}
+@media (max-width: 370px) {
+  .topbar .top-actions button svg { display:none; }
+  .topbar .brand { font-size: .875rem; }
+}
 .pdf-export-menu { width: min(330px, calc(100vw - 24px)); padding: 6px; }
 .pdf-export-menu [data-slot="dropdown-menu-item"] { align-items: flex-start; gap: 10px; padding: 10px; cursor: pointer; }
 .pdf-export-menu [data-slot="dropdown-menu-item"] > svg { margin-top: 2px; }

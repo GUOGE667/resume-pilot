@@ -2,6 +2,16 @@
 
 [试用 ResumePilot](https://resumepilot-ai-career.guolinghao6.chatgpt.site/) · [EchoHire 源码](https://github.com/GUOGE667/echohire-ai-interview) · [评测数据](../evals/cases.tsv) · [测试脚本](../e2e/journey.mjs)
 
+## 一分钟演示检索评测
+
+打开[评测看板](https://resumepilot-ai-career.guolinghao6.chatgpt.site/eval)，可现场复测 50 条查询。以下案例适合讲解不同技术选择的影响。
+
+1. [React 视频通话](https://resumepilot-ai-career.guolinghao6.chatgpt.site/eval?case=r0&method=direct&view=filter#case)要求视频通话经验。BM25 把运营看板排在首位，任务筛选后没有直接引用。
+2. [购物流程自动化测试](https://resumepilot-ai-career.guolinghao6.chatgpt.site/eval?case=e2&method=visible&view=filter#case)描述了从选购到结账的过程。直接引用漏掉了正确的 E2，待核对区能找回它。展示时说明人工核对增加的工作量。
+3. [RAG 引用定位](https://resumepilot-ai-career.guolinghao6.chatgpt.site/eval?case=g2&method=bm25&view=rank#case)换了一种说法。BGE 将正确的 G3 排在首位，BM25 的前三条都没有它。可在「检索排序」查看其他改写题，避免用单个案例代表整体表现。
+
+![离线评测看板和逐题对照](dashboard.png)
+
 ## 两分钟演示
 
 在新的浏览器配置中使用虚构样本。打开「岗位匹配」，粘贴「前端实习岗位，要求使用 React 开发页面，熟悉 TypeScript 和 Docker。」初始样本的 TypeScript 有项目描述，React 仅在技能清单中，Docker 没找到。
