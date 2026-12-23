@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Download, FileText, FlaskConical, Play, ArrowRight, Check, CornerDownRight } from "lucide-react";
+import { Download, FileText, FlaskConical, Play, ArrowRight, Check, ChevronDown } from "lucide-react";
 import snapshot from "@/evals/agent-results.json";
 import { counts, replayDecisions, summarizeDecisions, type Trace } from "@/lib/decision-evaluation";
 import { actions } from "@/lib/local-agent";
@@ -174,16 +174,16 @@ export default function AgentDashboard() {
               <small data-outcome={outcome(row)}>{outcome(row)}</small>
             </button>)}
           </section>
-          <label className="dec-mobile"><CornerDownRight size={17}/>
+          <label className="dec-mobile">
             <select aria-label="选择案例" value={selected.scenario.id}
               onChange={e=>select(active.cases.find(r=>r.scenario.id===e.target.value)!)}>
               {active.cases.map(r=><option key={r.scenario.id} value={r.scenario.id}>{r.skill} · {r.scenario.title} · {outcome(r)}</option>)}
-            </select>
+            </select><ChevronDown size={17} aria-hidden="true"/>
           </label>
           <Detail row={selected}/>
         </div>
       </fieldset>
-      <footer className="dec-note">本次共 {stats.inferences} 次模型推理、{stats.tools} 次工具检查。唯一选项不计入推理。 <a href={report} target="_blank" rel="noopener noreferrer">实验方法与限制 ↗</a></footer>
+      <footer className="dec-note">本次共 {stats.inferences} 次模型推理、{stats.tools} 次工具检查。唯一选项不计入推理。 <a href={report} target="_blank" rel="noopener noreferrer">实验方法与限制</a></footer>
     </div>
   </main>;
 }

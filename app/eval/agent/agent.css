@@ -50,8 +50,9 @@
 @media (max-width: 900px) {
   .dec-layout { grid-template-columns: 1fr; gap: 12px; }
   .dec-list { display: none; }
-  .dec-mobile { display: flex; gap: 8px; align-items: center; }
-  .dec-mobile select { flex: 1; font-size: .94rem; border: 1px solid #bdc8bf; border-radius: 6px; background: var(--paper); padding: 10px; }
+  .dec-mobile { display: flex; position: relative; align-items: center; }
+  .dec-mobile svg { position: absolute; pointer-events: none; right: 12px; }
+  .dec-mobile select { appearance: none; flex: 1; font-size: 1rem; color: var(--ink); border: 1px solid #bdc8bf; border-radius: 6px; background: var(--paper); padding: 10px 38px 10px 12px; }
   .dec-summary { grid-template-columns: 1fr 1fr; row-gap: 16px; }
   .dec-summary > div:first-child { grid-column: 1 / -1; padding: 0 0 16px; border-bottom: 1px solid var(--line); }
   .dec-summary > div:nth-child(2) { border: 0; padding: 0; }
@@ -59,7 +60,7 @@
 @media (max-width: 580px) {
   .dec-summary > div + div { padding-left: 12px; }
   .dec-summary > div > strong { font-size: 1.75rem; }
-  .dec-summary small, .dec-summary p, .dec .ev-controls > span { font-size: .79rem; }
+  .dec-summary small, .dec-summary p, .dec .ev-controls > span { font-size: .875rem; }
   .dec .dec-note { margin-bottom: 18px; }
   .dec-bar { gap: 5px; grid-template-columns: 58px 1fr 42px; }
   .dec-bar div { gap: 2px; }
