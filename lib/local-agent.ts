@@ -2,8 +2,8 @@ import { evidenceLabels, type JobRequirement } from "./job-match.ts";
 import { checkResumeContent } from "./resume-feedback.ts";
 import type { LibraryResult } from "./experience-library.ts";
 
-type Action = "action" | "method" | "result" | "verify" | "skip";
-export type AgentStep = { tool: string; observation: string; ms?:number; kind?: "choice"|"tool" };
+export type Action = "action" | "method" | "result" | "verify" | "skip";
+export type AgentStep = { tool: string; observation: string; ms?:number; kind?: "choice"|"tool"|"auto" };
 export type ModelTrace = { state:"运行中"|"已完成"|"已取消"|"超时"|"失败"; steps:AgentStep[]; ms:number };
 export type Decision = { task: string; choices: string[] };
 export type Choose = (decision: Decision) => Promise<number>;
@@ -16,7 +16,7 @@ const prompts = {
   verify: "两处原文有出入。请核对时间和分工，再回到相应经历修正原文。",
   skip: "如果没有实际做过，可以跳过，不必把学习计划写成已完成的项目。",
 };
-const actions = {
+export const actions = {
   action:"追问本人做过的具体工作", method:"追问技术选型与方法",
   result:"追问结果与验证方式", verify:"核对冲突原文", skip:"停止追问，保留现状",
 };
@@ -31,14 +31,15 @@ export async function runLocalAgent(item: JobRequirement, choose: Choose, signal
     report([...steps]);
   };
   // Diagnostics never become part of model input.
-  const observations = () => steps.slice(1).filter(s=>s.kind!=="choice").map(s=>s.observation).join("。");
+  const observations = () => steps.slice(1).filter(s=>s.kind!=="choice" && s.kind!=="auto").map(s=>s.observation).join("。");
   const ask = async (tool:string,task: string, choices: string[]) => {
     signal.throwIfAborted();
     const start = performance.now();
     const index = await choose({task,choices});
     signal.throwIfAborted();
     if (!Number.isInteger(index) || index < 0 || index >= choices.length) throw new Error("模型选择无效");
-    record(tool,choices[index],{kind:"choice",ms:performance.now()-start});
+    const single = choices.length===1;
+    record(single ? "唯一选项" : tool,choices[index],{kind:single ? "auto" : "choice",ms:performance.now()-start});
     return index;
   };
   const current = item.level === "practice" && !library?.currentMismatch;

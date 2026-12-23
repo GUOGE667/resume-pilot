@@ -69,7 +69,7 @@ export function AgentInspector({plan,library,preview}:Props) {
           {model && model.state!=="运行中" && <time>{duration(model.ms)}</time>}
         </div>
         {model && <>
-          <p>已完成 {model.steps.filter(s=>s.kind==="choice").length} 次模型选择，执行 {model.steps.filter(s=>s.kind==="tool").length} 次检查。首次选择耗时含模型加载。</p>
+          <p>已完成 {model.steps.filter(s=>s.kind==="choice").length} 次模型选择，执行 {model.steps.filter(s=>s.kind==="tool").length} 次检查。唯一选项不计入模型选择，首次调用可能含加载耗时。</p>
           <Timeline rows={model.steps.map(s=>({label:s.tool+" · "+s.observation,ms:s.ms}))}/>
           {["已取消","超时","失败"].includes(model.state) && <p className="trace-stop">本轮未生成追问，仍可使用规则提示。</p>}
         </>}

@@ -30,6 +30,7 @@ const percentage = (rate:number|null) => rate===null ? "—" : +(rate*100).toFix
 const reportUrl = "https://github.com/GUOGE667/resume-pilot/blob/main/docs/RETRIEVAL.md";
 // Use a full document navigation. The editor initializes the local workspace on load.
 const editorUrl = "/";
+const decisionUrl = "/eval/agent";
 const subscribe = () => () => {};
 
 function CaseLink({id,method,mode}:{id:string;method:Method;mode:"filter"|"rank"}) {
@@ -161,7 +162,7 @@ export default function EvaluationDashboard() {
   return <main className="ev">
     <header className="ev-head"><div className="ev-wrap">
       <a className="brand" href={editorUrl} aria-label="ResumePilot 首页"><span className="brand-mark"><FileText size={19}/></span>ResumePilot</a>
-      <nav><a href={editorUrl}>简历编辑器</a><a aria-current="page" href="#comparison">评测看板</a></nav>
+      <nav><a href={editorUrl}>简历编辑器</a><a className="ev-here" aria-current="page" href="#comparison">检索评测</a><a href={decisionUrl}>Agent 决策</a></nav>
       <a className="ev-report" href={reportUrl} target="_blank" rel="noopener noreferrer">实验报告</a>
     </div></header>
     <div className="ev-wrap">

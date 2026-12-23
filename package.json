@@ -13,7 +13,7 @@
     "start": "node --import ./scripts/sites-env.mjs ./node_modules/wrangler/bin/wrangler.js dev --config dist/server/wrangler.json --local --persist-to .wrangler/state --ip 127.0.0.1 --inspector-port 0",
     "lint": "eslint . --ignore-pattern dist --ignore-pattern .next",
     "typecheck": "tsc --noEmit",
-    "test": "node --experimental-strip-types --test tests/job-match.test.mjs tests/resume-backup.test.mjs tests/resume-versions.test.mjs tests/version-compare.test.mjs tests/pdf-pagination.test.mjs tests/pdf-readability.test.mjs tests/resume-feedback.test.mjs tests/resume-pdf-import.test.mjs tests/evidence-coach.test.mjs tests/local-agent.test.mjs tests/experience-library.test.mjs tests/retrieval.test.mjs tests/dashboard.test.mjs",
+    "test": "node --experimental-strip-types --test tests/job-match.test.mjs tests/resume-backup.test.mjs tests/resume-versions.test.mjs tests/version-compare.test.mjs tests/pdf-pagination.test.mjs tests/pdf-readability.test.mjs tests/resume-feedback.test.mjs tests/resume-pdf-import.test.mjs tests/evidence-coach.test.mjs tests/local-agent.test.mjs tests/experience-library.test.mjs tests/retrieval.test.mjs tests/dashboard.test.mjs tests/decision-evaluation.test.mjs",
     "test:dashboard": "node e2e/dashboard.mjs",
     "eval:dashboard": "node --experimental-strip-types evals/retrieval.mjs --check --dashboard-write",
     "test:library": "node e2e/experience-library.mjs",

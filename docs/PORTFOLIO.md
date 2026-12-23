@@ -127,4 +127,8 @@ node evals/setup-agent.mjs
 npm run eval:agent
 ```
 
-7 个虚构样本中，5 个进入模型选择，2 个由规则直接处理。示例包括 React 实践追问验收方式、TypeScript 技能提及追问实际工作、RAG 学习计划停止追问。这是执行路径检查，不能据此推断效果提升。运行 `npm run test:agent-browser` 需要按下文准备同级 EchoHire 的 Playwright 依赖，并在 5173 端口启动 ResumePilot。浏览器测试将模型下载重定向至本机相同权重，验证实际 WASM 推理、取消、下载失败、无额外写入，不代表所有地区都能访问 Hugging Face。
+在[决策看板](https://resumepilot-ai-career.guolinghao6.chatgpt.site/eval/agent)先选「规则修正」展示 Redis 的追问变化，再选 SQL 解释分句遗漏，最后切换「规则直达」查看为什么冲突时暂停追问。点击「回放校验」可重跑检索与控制器，模型选择来自已记录的快照。
+
+16 个虚构案例中，12 个进入本机模型推理。初选与预设动作相符 8 例，规则核对后相符 12 例。另 4 例由规则直接处理。SQL 案例虽然动作符合预期，工具却漏掉了耗时数据。面试时应说明这是固定脚本的回归检查，完整口径见[实验说明](DECISIONS.md)。
+
+运行 `npm run test:agent-browser` 需要按下文准备同级 EchoHire 的 Playwright 依赖，并在 5173 端口启动 ResumePilot。浏览器测试将模型下载重定向至本机相同权重，验证实际 WASM 推理、取消、下载失败、无额外写入，不代表所有地区都能访问 Hugging Face。

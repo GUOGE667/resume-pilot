@@ -1,6 +1,6 @@
 # ResumePilot · 简历编辑器
 
-[在线站点](https://resumepilot-ai-career.guolinghao6.chatgpt.site/) · [Agent 检索评测看板](https://resumepilot-ai-career.guolinghao6.chatgpt.site/eval) · [配套面试训练 EchoHire](https://github.com/GUOGE667/echohire-ai-interview)
+[在线站点](https://resumepilot-ai-career.guolinghao6.chatgpt.site/) · [检索评测](https://resumepilot-ai-career.guolinghao6.chatgpt.site/eval) · [Agent 决策评测](https://resumepilot-ai-career.guolinghao6.chatgpt.site/eval/agent) · [配套面试训练 EchoHire](https://github.com/GUOGE667/echohire-ai-interview)
 
 ResumePilot 帮助学生整理个人经历，对照目标岗位修改简历，并将简历带入 EchoHire 做模拟面试。面试反馈可以带回简历编辑页形成修改线索。公开站点无需 ChatGPT 登录。
 
@@ -9,6 +9,12 @@ ResumePilot 帮助学生整理个人经历，对照目标岗位修改简历，�
 [两分钟演示、架构、实验与复现说明](docs/PORTFOLIO.md) · [100 组虚构样本](evals/cases.tsv) · [浏览器端到端测试](e2e/journey.mjs)
 
 打开「岗位匹配」查看每条岗位要求对应的原文。工作流按当前证据选择追问，支持跳过、预览、复核和确认另存。展开[「Agent 运行记录」](docs/PORTFOLIO.md#演示-agent-运行记录)可查看候选分布、暂停原因、工具调用和耗时。面板只保留当前要求的最近一轮模型运行。线上使用本地规则，BGE 向量检索用于离线对照实验。在 50 组虚构测试样本上，实践分级的 F1 为 0.919，关键词基线为 0.621。结果仅适用于这组短句。
+
+### Agent 选对了追问吗
+
+从 [Redis 缓存项目](https://resumepilot-ai-career.guolinghao6.chatgpt.site/eval/agent?case=redis-method)开始。原文已写出耗时降低 20%，模型仍想追问结果。工具发现方法缺失，控制器改问技术选型。再看 [SQL 耗时案例](https://resumepilot-ai-career.guolinghao6.chatgpt.site/eval/agent?case=sql-verify)，可以看到分句截断怎样造成动作碰巧符合预期。
+
+16 个虚构案例中，12 个经过本机 Qwen 推理。模型初选有 8 个符合预设，规则核对后有 12 个符合。其余 4 个由规则直接处理。看板可在浏览器离线回放决策，实际推理复现和指标边界见[实验说明](docs/DECISIONS.md)。
 
 ### 经历检索效果
 

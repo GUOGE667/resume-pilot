@@ -97,6 +97,46 @@ try {
   }
   assert.deepEqual(await page.evaluate(()=>window.reads),[]);
   assert.deepEqual(await page.evaluate(()=>Object.keys(localStorage).filter(k=>k.startsWith("resumepilot"))),[]);
+  await page.setViewportSize({width:1440,height:1100});
+  await page.getByRole("link",{name:"Agent 决策",exact:true}).click();
+  await expect(page).toHaveURL(base+"/eval/agent");
+  await page.locator('[data-ready="true"]').waitFor();
+  await expect(page.getByRole("heading",{name:"Agent 决策评测",exact:true})).toBeVisible();
+  const detail = page.getByRole("region",{name:"案例详情"});
+  await expect(detail).toBeVisible();
+  for (const width of [1440,390,320]) {
+    await page.setViewportSize({width,height:width===1440?1100:850});
+    assert(!await overflow(),"decision dashboard width "+width);
+    if(width===1440) await page.screenshot({path:"outputs/decision.png",fullPage:true});
+    if(width===390) await page.screenshot({path:"outputs/decision-mobile.png",fullPage:true});
+  }
+  await button("回放校验").click();
+  await expect(page.getByRole("status")).toContainText("条轨迹与快照一致",{timeout:30000});
+  const traceDownload = page.waitForEvent("download");
+  await button("导出轨迹").click();
+  assert.deepEqual(JSON.parse(readFileSync(await (await traceDownload).path(),"utf8")),
+    JSON.parse(readFileSync("evals/agent-results.json","utf8")));
+  await button("规则修正").click();
+  const cases = page.getByRole("combobox",{name:"选择案例"});
+  await cases.selectOption("sql-verify");
+  await expect(page).toHaveURL(/case=sql-verify/);
+  await expect(detail).toContainText("10 分钟并未参与检查");
+  await detail.locator("summary").click();
+  await expect(detail.getByText("第 1 轮 · 模型选择")).toBeVisible();
+  assert(!await overflow(),"decision candidates width 320");
+  await button("规则直达").click();
+  await expect(detail).toContainText("未调用模型");
+  await button("全部案例").click();
+  assert.deepEqual(await page.evaluate(()=>window.reads),[]);
+  assert.deepEqual(await page.evaluate(()=>Object.keys(localStorage).filter(k=>k.startsWith("resumepilot"))),[]);
+  await page.goto(base+"/eval/agent?case=react-result");
+  await page.locator('[data-ready="true"]').waitFor();
+  await expect(detail).toContainText("使用 React 开发选课界面并实现筛选功能");
+  assert(!await overflow(),"decision deep link width 320");
+  assert.deepEqual(await page.evaluate(()=>window.reads),[]);
+  assert.deepEqual(await page.evaluate(()=>Object.keys(localStorage).filter(k=>k.startsWith("resumepilot"))),[]);
+  await page.goto(base+"/eval");
+  await page.locator('[data-ready="true"]').waitFor();
   await page.getByRole("link",{name:"简历编辑器",exact:true}).click();
   await expect(page).toHaveURL(base+"/");
   await expect(page.locator(".dashboard-entry")).toHaveAttribute("href","/eval");
@@ -107,7 +147,7 @@ try {
   }
   assert.deepEqual(errors,[]);
   assert.deepEqual(blocked,[]);
-  console.log("PASS · dashboard, ranking, skill filter, case selection, replay, export, responsive layout, no resume reads or remote calls");
+  console.log("PASS · retrieval and decision dashboards, ranking, filters, deep links, replay, export, responsive layout, no resume reads or remote calls");
 } catch (error) {
   console.error((await page.locator("body").innerText()).slice(0,380),errors.slice(0,2));
   throw error;

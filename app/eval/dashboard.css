@@ -123,6 +123,7 @@
   .ev nav { gap: 12px; }
   .ev-head nav a { font-size: .85rem; }
   .ev-report { display: none; }
+  .ev-head nav .ev-here { display: none; }
   .ev-intro { padding: 24px 0 18px; gap: 16px; }
   .ev-intro p { font-size: .875rem; }
   .ev-actions { display: grid; grid-template-columns: 1fr 1fr; width: 100%; gap: 8px; }
