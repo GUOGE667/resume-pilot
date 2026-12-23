@@ -135,6 +135,47 @@ try {
   assert(!await overflow(),"decision deep link width 320");
   assert.deepEqual(await page.evaluate(()=>window.reads),[]);
   assert.deepEqual(await page.evaluate(()=>Object.keys(localStorage).filter(k=>k.startsWith("resumepilot"))),[]);
+  await page.setViewportSize({width:1440,height:1100});
+  await page.getByRole("link",{name:"多模型对比",exact:true}).click();
+  await expect(page).toHaveURL(base+"/eval/models");
+  await page.locator('[data-ready="true"]').waitFor();
+  await expect(page.getByRole("heading",{name:"本地模型对比",exact:true})).toBeVisible();
+  const metrics = page.getByRole("region",{name:"模型指标"});
+  for (const label of ["Qwen2.5","SmolLM2","固定首项"]) {
+    await expect(metrics).toContainText(label);
+  }
+  for (const width of [1440,390,320]) {
+    await page.setViewportSize({width,height:width===1440?1100:850});
+    assert(!await overflow(),"model comparison width "+width);
+    if(width===1440) await page.screenshot({path:"outputs/models.png",fullPage:true});
+    if(width===390) await page.screenshot({path:"outputs/models-mobile.png",fullPage:true});
+  }
+  await button("校验两组轨迹").click();
+  await expect(page.getByRole("status")).toContainText("32 条轨迹一致",{timeout:30000});
+  const comparisonDownload = page.waitForEvent("download");
+  await button("导出对比").click();
+  const snapshot = file=>JSON.parse(readFileSync("evals/"+file+".json","utf8"));
+  assert.deepEqual(JSON.parse(readFileSync(await (await comparisonDownload).path(),"utf8")),{
+      comparison:snapshot("model-comparison"),qwen:snapshot("agent-results"),smol:snapshot("smol-results"),order:snapshot("order-probe"),
+  });
+  const compareCase = page.getByRole("combobox",{name:"对比案例"});
+  const comparison = page.getByRole("region",{name:"逐题对照"});
+  await compareCase.selectOption("react-result");
+  await expect(page).toHaveURL(/[?&]case=react-result(?:[&#]|$)/);
+  await expect(comparison).toContainText("使用 React 开发选课界面");
+    await expect(page.getByRole("region",{name:"选项顺序实验"})).toContainText("初选改变");
+    await comparison.locator("article").last().getByText("查看倒序结果").click();
+    await expect(comparison.locator("article").last().locator("details").first()).toContainText("追问本人做过的具体工作");
+  assert(!await overflow(),"model comparison selection width 320");
+  assert.deepEqual(await page.evaluate(()=>window.reads),[]);
+  assert.deepEqual(await page.evaluate(()=>Object.keys(localStorage).filter(k=>k.startsWith("resumepilot"))),[]);
+  await page.goto(base+"/eval/models?case=negative");
+  await page.locator('[data-ready="true"]').waitFor();
+  await expect(compareCase).toHaveValue("negative");
+  await expect(comparison).toContainText("未调用模型");
+  assert(!await overflow(),"model comparison deep link width 320");
+  assert.deepEqual(await page.evaluate(()=>window.reads),[]);
+  assert.deepEqual(await page.evaluate(()=>Object.keys(localStorage).filter(k=>k.startsWith("resumepilot"))),[]);
   await page.goto(base+"/eval");
   await page.locator('[data-ready="true"]').waitFor();
   await page.getByRole("link",{name:"简历编辑器",exact:true}).click();
@@ -147,7 +188,7 @@ try {
   }
   assert.deepEqual(errors,[]);
   assert.deepEqual(blocked,[]);
-  console.log("PASS · retrieval and decision dashboards, ranking, filters, deep links, replay, export, responsive layout, no resume reads or remote calls");
+  console.log("PASS · retrieval, decision and model comparison dashboards, ranking, filters, deep links, replay, export, responsive layout, no resume reads or remote calls");
 } catch (error) {
   console.error((await page.locator("body").innerText()).slice(0,380),errors.slice(0,2));
   throw error;

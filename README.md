@@ -1,6 +1,6 @@
 # ResumePilot · 简历编辑器
 
-[在线站点](https://resumepilot-ai-career.guolinghao6.chatgpt.site/) · [检索评测](https://resumepilot-ai-career.guolinghao6.chatgpt.site/eval) · [Agent 决策评测](https://resumepilot-ai-career.guolinghao6.chatgpt.site/eval/agent) · [配套面试训练 EchoHire](https://github.com/GUOGE667/echohire-ai-interview)
+[在线站点](https://resumepilot-ai-career.guolinghao6.chatgpt.site/) · [检索评测](https://resumepilot-ai-career.guolinghao6.chatgpt.site/eval) · [Agent 决策评测](https://resumepilot-ai-career.guolinghao6.chatgpt.site/eval/agent) · [多模型对比](https://resumepilot-ai-career.guolinghao6.chatgpt.site/eval/models) · [配套面试训练 EchoHire](https://github.com/GUOGE667/echohire-ai-interview)
 
 ResumePilot 帮助学生整理个人经历，对照目标岗位修改简历，并将简历带入 EchoHire 做模拟面试。面试反馈可以带回简历编辑页形成修改线索。公开站点无需 ChatGPT 登录。
 
@@ -9,6 +9,10 @@ ResumePilot 帮助学生整理个人经历，对照目标岗位修改简历，�
 [两分钟演示、架构、实验与复现说明](docs/PORTFOLIO.md) · [100 组虚构样本](evals/cases.tsv) · [浏览器端到端测试](e2e/journey.mjs)
 
 打开「岗位匹配」查看每条岗位要求对应的原文。工作流按当前证据选择追问，支持跳过、预览、复核和确认另存。展开[「Agent 运行记录」](docs/PORTFOLIO.md#演示-agent-运行记录)可查看候选分布、暂停原因、工具调用和耗时。面板只保留当前要求的最近一轮模型运行。线上使用本地规则，BGE 向量检索用于离线对照实验。在 50 组虚构测试样本上，实践分级的 F1 为 0.919，关键词基线为 0.621。结果仅适用于这组短句。
+
+### 小模型能否替代当前模型
+
+打开[多模型对比](https://resumepilot-ai-career.guolinghao6.chatgpt.site/eval/models)，可以对照 Qwen2.5-0.5B、SmolLM2-135M 和固定首项策略。两款模型在同一台 CPU 上的整题耗时中位数分别为 3.02 秒和 1.82 秒。但只反转最后一轮选项，规则核对后符合预设的题数就从 12 与 9 变为 8 与 11。当前保留 Qwen，详见[实验记录与限制](docs/MODELS.md)。
 
 ### Agent 选对了追问吗
 

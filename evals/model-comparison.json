@@ -1,0 +1,510 @@
+{
+  "runtime": {
+    "node": "v24.18.0",
+    "platform": "win32",
+    "arch": "x64",
+    "cpu": "Intel(R) Core(TM) i9-14900HX",
+    "transformers": "3.7.2",
+    "threads": 4,
+    "dtype": "q8",
+    "warmupCalls": 1
+  },
+  "order": [
+    "qwen",
+    "smol",
+    "smol",
+    "qwen"
+  ],
+  "models": {
+    "qwen": {
+      "modelId": "onnx-community/Qwen2.5-0.5B-Instruct",
+      "revision": "22942cb7d7ba4cc81bb4673549ca4d4614469b5e",
+      "weights": "41834041ab1b29eff9fc592f1a29a1844133aea35832ea9fa91682be13016100",
+      "bytes": 512096557,
+      "runs": [
+        {
+          "loadMs": 5564.441,
+          "peakKiB": 2080976,
+          "timings": {
+            "react-result": {
+              "ms": 3046.851,
+              "calls": [
+                940.14,
+                954.354,
+                1133.718
+              ]
+            },
+            "redis-method": {
+              "ms": 3029.984,
+              "calls": [
+                883.123,
+                997.45,
+                1139.931
+              ]
+            },
+            "docker-action": {
+              "ms": 3034.573,
+              "calls": [
+                911.845,
+                977.244,
+                1137.925
+              ]
+            },
+            "sql-verify": {
+              "ms": 2980.753,
+              "calls": [
+                880.928,
+                942.167,
+                1151.284
+              ]
+            },
+            "vue-result": {
+              "ms": 3214.384,
+              "calls": [
+                932.247,
+                1076.179,
+                1199.346
+              ]
+            },
+            "rag-method": {
+              "ms": 3080.667,
+              "calls": [
+                915.218,
+                999.022,
+                1159.016
+              ]
+            },
+            "history": {
+              "ms": 3228.863,
+              "calls": [
+                973.652,
+                1030.364,
+                1218.211
+              ]
+            },
+            "review-only": {
+              "ms": 1051.936,
+              "calls": [
+                1046.415
+              ]
+            },
+            "typescript": {
+              "ms": 2730.301,
+              "calls": [
+                826.244,
+                865.043,
+                1037.473
+              ]
+            },
+            "learning": {
+              "ms": 2772.537,
+              "calls": [
+                833.244,
+                872.233,
+                1061.018
+              ]
+            },
+            "missing": {
+              "ms": 997.449,
+              "calls": [
+                991.412
+              ]
+            },
+            "history-task": {
+              "ms": 3316.917,
+              "calls": [
+                1006.891,
+                1079.527,
+                1220.976
+              ]
+            }
+          }
+        },
+        {
+          "loadMs": 5031.55,
+          "peakKiB": 2067028,
+          "timings": {
+            "react-result": {
+              "ms": 3109.194,
+              "calls": [
+                936.171,
+                993.022,
+                1159.262
+              ]
+            },
+            "redis-method": {
+              "ms": 3009.784,
+              "calls": [
+                882.03,
+                975.651,
+                1143.679
+              ]
+            },
+            "docker-action": {
+              "ms": 3056.472,
+              "calls": [
+                899.151,
+                983.975,
+                1165.343
+              ]
+            },
+            "sql-verify": {
+              "ms": 2956.933,
+              "calls": [
+                880.868,
+                941.552,
+                1125.159
+              ]
+            },
+            "vue-result": {
+              "ms": 3017.519,
+              "calls": [
+                878.276,
+                986.644,
+                1145.609
+              ]
+            },
+            "rag-method": {
+              "ms": 3077.521,
+              "calls": [
+                897.299,
+                969.635,
+                1202.543
+              ]
+            },
+            "history": {
+              "ms": 3237.664,
+              "calls": [
+                964.247,
+                1041.726,
+                1224.781
+              ]
+            },
+            "review-only": {
+              "ms": 1046.038,
+              "calls": [
+                1040.058
+              ]
+            },
+            "typescript": {
+              "ms": 2735.495,
+              "calls": [
+                847.038,
+                860.06,
+                1026.438
+              ]
+            },
+            "learning": {
+              "ms": 2785.913,
+              "calls": [
+                826.952,
+                892.531,
+                1058.56
+              ]
+            },
+            "missing": {
+              "ms": 1010.547,
+              "calls": [
+                1004.346
+              ]
+            },
+            "history-task": {
+              "ms": 3299.872,
+              "calls": [
+                1005.62,
+                1067.982,
+                1218.012
+              ]
+            }
+          }
+        }
+      ]
+    },
+    "smol": {
+      "modelId": "HuggingFaceTB/SmolLM2-135M-Instruct",
+      "revision": "12fd25f77366fa6b3b4b768ec3050bf629380bac",
+      "weights": "ecc1a19eece6494e2963cf74f78ace35916e8d0b803168ddd41db00979f18e39",
+      "bytes": 137147981,
+      "runs": [
+        {
+          "loadMs": 1341.602,
+          "peakKiB": 748052,
+          "timings": {
+            "react-result": {
+              "ms": 1846.336,
+              "calls": [
+                499.864,
+                599.856,
+                728.128
+              ]
+            },
+            "redis-method": {
+              "ms": 1844.807,
+              "calls": [
+                520,
+                568.744,
+                748.055
+              ]
+            },
+            "docker-action": {
+              "ms": 1837.047,
+              "calls": [
+                514.184,
+                569.984,
+                745.618
+              ]
+            },
+            "sql-verify": {
+              "ms": 1808.522,
+              "calls": [
+                489.772,
+                561.582,
+                750.261
+              ]
+            },
+            "vue-result": {
+              "ms": 1821.004,
+              "calls": [
+                497.837,
+                571.071,
+                739.565
+              ]
+            },
+            "rag-method": {
+              "ms": 1806.86,
+              "calls": [
+                495.352,
+                576.516,
+                727.841
+              ]
+            },
+            "history": {
+              "ms": 2045.653,
+              "calls": [
+                566.884,
+                657.187,
+                813.805
+              ]
+            },
+            "review-only": {
+              "ms": 693.635,
+              "calls": [
+                686.904
+              ]
+            },
+            "typescript": {
+              "ms": 1621.941,
+              "calls": [
+                458.935,
+                493.878,
+                667.963
+              ]
+            },
+            "learning": {
+              "ms": 1670.624,
+              "calls": [
+                447.91,
+                531.476,
+                685.769
+              ]
+            },
+            "missing": {
+              "ms": 630.809,
+              "calls": [
+                624.895
+              ]
+            },
+            "history-task": {
+              "ms": 2082.632,
+              "calls": [
+                589.001,
+                667.046,
+                819.827
+              ]
+            }
+          }
+        },
+        {
+          "loadMs": 1397.418,
+          "peakKiB": 743880,
+          "timings": {
+            "react-result": {
+              "ms": 1842.187,
+              "calls": [
+                502.987,
+                588.812,
+                732.547
+              ]
+            },
+            "redis-method": {
+              "ms": 1838.521,
+              "calls": [
+                511.57,
+                576.756,
+                747.107
+              ]
+            },
+            "docker-action": {
+              "ms": 1844.273,
+              "calls": [
+                514.522,
+                577.199,
+                745.176
+              ]
+            },
+            "sql-verify": {
+              "ms": 1841.863,
+              "calls": [
+                505.961,
+                569.068,
+                760.289
+              ]
+            },
+            "vue-result": {
+              "ms": 1811.482,
+              "calls": [
+                502.217,
+                571.979,
+                730.71
+              ]
+            },
+            "rag-method": {
+              "ms": 1812.453,
+              "calls": [
+                495.084,
+                569.556,
+                740.504
+              ]
+            },
+            "history": {
+              "ms": 2028.744,
+              "calls": [
+                561.239,
+                648.631,
+                811.733
+              ]
+            },
+            "review-only": {
+              "ms": 683.255,
+              "calls": [
+                677.173
+              ]
+            },
+            "typescript": {
+              "ms": 1617.232,
+              "calls": [
+                445.871,
+                496.814,
+                672.515
+              ]
+            },
+            "learning": {
+              "ms": 1662.822,
+              "calls": [
+                452.354,
+                524.894,
+                679.925
+              ]
+            },
+            "missing": {
+              "ms": 624.127,
+              "calls": [
+                618.198
+              ]
+            },
+            "history-task": {
+              "ms": 2074.438,
+              "calls": [
+                586.768,
+                656.584,
+                822.961
+              ]
+            }
+          }
+        }
+      ]
+    }
+  },
+  "baseline": [
+    {
+      "id": "react-result",
+      "proposal": "result",
+      "action": "result"
+    },
+    {
+      "id": "redis-method",
+      "proposal": "result",
+      "action": "method"
+    },
+    {
+      "id": "docker-action",
+      "proposal": "result",
+      "action": "action"
+    },
+    {
+      "id": "sql-verify",
+      "proposal": "result",
+      "action": "result"
+    },
+    {
+      "id": "vue-result",
+      "proposal": "result",
+      "action": "result"
+    },
+    {
+      "id": "rag-method",
+      "proposal": "result",
+      "action": "method"
+    },
+    {
+      "id": "history",
+      "proposal": "result",
+      "action": "result"
+    },
+    {
+      "id": "review-only",
+      "proposal": "action",
+      "action": "action"
+    },
+    {
+      "id": "typescript",
+      "proposal": "action",
+      "action": "action"
+    },
+    {
+      "id": "learning",
+      "proposal": "action",
+      "action": "action"
+    },
+    {
+      "id": "missing",
+      "proposal": "action",
+      "action": "action"
+    },
+    {
+      "id": "history-task",
+      "proposal": "result",
+      "action": "result"
+    },
+    {
+      "id": "negative",
+      "proposal": null,
+      "action": "skip"
+    },
+    {
+      "id": "conflict",
+      "proposal": null,
+      "action": "verify"
+    },
+    {
+      "id": "wrong-task",
+      "proposal": null,
+      "action": "skip"
+    },
+    {
+      "id": "no-evidence",
+      "proposal": null,
+      "action": "skip"
+    }
+  ]
+}

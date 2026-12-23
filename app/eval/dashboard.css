@@ -112,6 +112,8 @@
 .ev-shortlist button[aria-pressed=true] { background: #f0f5ef; }
 .ev-shortlist .ev-badge { white-space: nowrap; flex: none; }
 @media (max-width: 960px) {
+  .ev-head nav .ev-editor { display: none; }
+  .ev nav { gap: 18px; }
   .ev-grid { grid-template-columns: 1fr; }
   .ev-columns { grid-template-columns: 1fr; gap: 14px; }
   .ev-head .ev-wrap { gap: 20px; }

@@ -2,15 +2,17 @@ import { AutoModelForCausalLM, AutoTokenizer, env } from "@huggingface/transform
 import { createHash } from "node:crypto";
 import { createReadStream, readFileSync, writeFileSync } from "node:fs";
 import assert from "node:assert/strict";
-import { selectAction, modelId, revision } from "../public/qwen-choice.mjs";
+import { selectAction } from "../public/qwen-choice.mjs";
+import { models } from "./agent-models.mjs";
 import { scenarios } from "../lib/decision-cases.ts";
 import { evaluateScenario, replayDecisions, summarizeDecisions } from "../lib/decision-evaluation.ts";
 
+const {modelId,revision} = models.qwen;
 const snapshot = new URL("./agent-results.json",import.meta.url);
 const hash = createHash("sha256");
 for await (const chunk of createReadStream("outputs/qwen/onnx/model_quantized.onnx")) hash.update(chunk);
 const weights = hash.digest("hex");
-assert.equal(weights,"41834041ab1b29eff9fc592f1a29a1844133aea35832ea9fa91682be13016100","模型权重校验失败");
+assert.equal(weights,models.qwen.weights,"模型权重校验失败");
 
 env.allowRemoteModels = false;
 env.localModelPath = process.cwd()+"/outputs/";

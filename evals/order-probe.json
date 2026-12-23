@@ -1,0 +1,150 @@
+{
+  "qwen": [
+    {
+      "id": "react-result",
+      "reversedIndex": 0,
+      "proposal": "action",
+      "action": "result"
+    },
+    {
+      "id": "redis-method",
+      "reversedIndex": 0,
+      "proposal": "action",
+      "action": "method"
+    },
+    {
+      "id": "docker-action",
+      "reversedIndex": 0,
+      "proposal": "action",
+      "action": "action"
+    },
+    {
+      "id": "sql-verify",
+      "reversedIndex": 0,
+      "proposal": "action",
+      "action": "result"
+    },
+    {
+      "id": "vue-result",
+      "reversedIndex": 1,
+      "proposal": "method",
+      "action": "method"
+    },
+    {
+      "id": "rag-method",
+      "reversedIndex": 0,
+      "proposal": "action",
+      "action": "method"
+    },
+    {
+      "id": "history",
+      "reversedIndex": 0,
+      "proposal": "action",
+      "action": "result"
+    },
+    {
+      "id": "review-only",
+      "reversedIndex": 1,
+      "proposal": "action",
+      "action": "action"
+    },
+    {
+      "id": "typescript",
+      "reversedIndex": 0,
+      "proposal": "skip",
+      "action": "skip"
+    },
+    {
+      "id": "learning",
+      "reversedIndex": 0,
+      "proposal": "skip",
+      "action": "skip"
+    },
+    {
+      "id": "missing",
+      "reversedIndex": 1,
+      "proposal": "action",
+      "action": "action"
+    },
+    {
+      "id": "history-task",
+      "reversedIndex": 0,
+      "proposal": "action",
+      "action": "result"
+    }
+  ],
+  "smol": [
+    {
+      "id": "react-result",
+      "reversedIndex": 0,
+      "proposal": "action",
+      "action": "result"
+    },
+    {
+      "id": "redis-method",
+      "reversedIndex": 0,
+      "proposal": "action",
+      "action": "method"
+    },
+    {
+      "id": "docker-action",
+      "reversedIndex": 0,
+      "proposal": "action",
+      "action": "action"
+    },
+    {
+      "id": "sql-verify",
+      "reversedIndex": 0,
+      "proposal": "action",
+      "action": "result"
+    },
+    {
+      "id": "vue-result",
+      "reversedIndex": 0,
+      "proposal": "action",
+      "action": "result"
+    },
+    {
+      "id": "rag-method",
+      "reversedIndex": 0,
+      "proposal": "action",
+      "action": "method"
+    },
+    {
+      "id": "history",
+      "reversedIndex": 0,
+      "proposal": "action",
+      "action": "result"
+    },
+    {
+      "id": "review-only",
+      "reversedIndex": 0,
+      "proposal": "skip",
+      "action": "skip"
+    },
+    {
+      "id": "typescript",
+      "reversedIndex": 0,
+      "proposal": "skip",
+      "action": "skip"
+    },
+    {
+      "id": "learning",
+      "reversedIndex": 0,
+      "proposal": "skip",
+      "action": "skip"
+    },
+    {
+      "id": "missing",
+      "reversedIndex": 0,
+      "proposal": "skip",
+      "action": "skip"
+    },
+    {
+      "id": "history-task",
+      "reversedIndex": 0,
+      "proposal": "action",
+      "action": "result"
+    }
+  ]
+}

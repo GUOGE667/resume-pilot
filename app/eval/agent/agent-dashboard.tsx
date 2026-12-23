@@ -9,6 +9,7 @@ import { evidenceLabels } from "@/lib/job-match";
 
 const home = "/";
 const retrieval = "/eval";
+const modelUrl = "/eval/models";
 const report = "https://github.com/GUOGE667/resume-pilot/blob/main/docs/DECISIONS.md";
 const rows = snapshot.rows as Trace[];
 const stats = summarizeDecisions(rows);
@@ -138,7 +139,7 @@ export default function AgentDashboard() {
   return <main className="ev dec">
     <header className="ev-head"><div className="ev-wrap">
       <a className="brand" href={home} aria-label="ResumePilot 首页"><span className="brand-mark"><FileText size={19}/></span>ResumePilot</a>
-      <nav><a href={home}>简历编辑器</a><a href={retrieval}>检索评测</a><a href="#cases" aria-current="page" className="ev-here">Agent 决策</a></nav>
+      <nav><a href={home} className="ev-editor">简历编辑器</a><a href={retrieval}>检索评测</a><a href="#cases" aria-current="page" className="ev-here">Agent 决策</a><a href={modelUrl}>多模型对比</a></nav>
       <a className="ev-report" href={report} target="_blank" rel="noopener noreferrer">实验报告</a>
     </div></header>
     <div className="ev-wrap">

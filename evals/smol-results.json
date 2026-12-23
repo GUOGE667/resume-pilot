@@ -1,0 +1,1082 @@
+{
+  "modelId": "HuggingFaceTB/SmolLM2-135M-Instruct",
+  "revision": "12fd25f77366fa6b3b4b768ec3050bf629380bac",
+  "weights": "ecc1a19eece6494e2963cf74f78ace35916e8d0b803168ddd41db00979f18e39",
+  "dtype": "q8",
+  "rows": [
+    {
+      "scenario": {
+        "id": "react-result",
+        "title": "缺少验收",
+        "jd": "熟悉 React",
+        "section": "项目经历 1",
+        "excerpt": "使用 React 开发选课界面并实现筛选功能。",
+        "level": "practice",
+        "expected": "result",
+        "reason": "筛选功能和技术已写明，仍需说明如何确认筛选正确。"
+      },
+      "skill": "React",
+      "evidence": "使用 React 开发选课界面并实现筛选功能",
+      "decisions": [
+        {
+          "task": "技能：React。简历：有实践描述。 选择最有用的检查。",
+          "choices": [
+            "检查行动和结果",
+            "核对经历来源",
+            "检查岗位要求"
+          ],
+          "index": 0
+        },
+        {
+          "task": "技能：React。简历：有实践描述。结果缺少可核验线索 选择最有用的检查。",
+          "choices": [
+            "核对经历来源",
+            "检查岗位要求",
+            "结束检查，选择追问"
+          ],
+          "index": 0
+        },
+        {
+          "task": "技能：React。简历：有实践描述。结果缺少可核验线索。项目经历 1 · 有实践描述 选择下一步。优先追问缺少的信息，不能假设有实践。",
+          "choices": [
+            "追问结果与验证方式",
+            "追问技术选型与方法",
+            "追问本人做过的具体工作"
+          ],
+          "index": 0
+        }
+      ],
+      "steps": [
+        {
+          "tool": "检索依据",
+          "observation": "React · 有实践描述"
+        },
+        {
+          "tool": "选择工具",
+          "observation": "检查行动和结果",
+          "kind": "choice"
+        },
+        {
+          "tool": "检查行动和结果",
+          "observation": "结果缺少可核验线索",
+          "kind": "tool"
+        },
+        {
+          "tool": "选择工具",
+          "observation": "核对经历来源",
+          "kind": "choice"
+        },
+        {
+          "tool": "核对经历来源",
+          "observation": "项目经历 1 · 有实践描述",
+          "kind": "tool"
+        },
+        {
+          "tool": "选择追问",
+          "observation": "追问结果与验证方式",
+          "kind": "choice"
+        },
+        {
+          "tool": "结束",
+          "observation": "追问结果与验证方式"
+        }
+      ],
+      "proposal": "result",
+      "action": "result",
+      "question": "React · 你怎样验证结果？可以写下验收方式、测试用例或真实数据。"
+    },
+    {
+      "scenario": {
+        "id": "redis-method",
+        "title": "缺少方法",
+        "jd": "熟悉 Redis",
+        "section": "项目经历 1",
+        "excerpt": "开发 Redis 缓存模块使接口耗时降低 20%。",
+        "level": "practice",
+        "expected": "method",
+        "reason": "有改动和结果，优先追问采用了什么缓存策略。"
+      },
+      "skill": "Redis",
+      "evidence": "开发 Redis 缓存模块使接口耗时降低 20%",
+      "decisions": [
+        {
+          "task": "技能：Redis。简历：有实践描述。 选择最有用的检查。",
+          "choices": [
+            "检查行动和结果",
+            "核对经历来源",
+            "检查岗位要求"
+          ],
+          "index": 0
+        },
+        {
+          "task": "技能：Redis。简历：有实践描述。方法或技术选择尚不明确 选择最有用的检查。",
+          "choices": [
+            "核对经历来源",
+            "检查岗位要求",
+            "结束检查，选择追问"
+          ],
+          "index": 0
+        },
+        {
+          "task": "技能：Redis。简历：有实践描述。方法或技术选择尚不明确。项目经历 1 · 有实践描述 选择下一步。优先追问缺少的信息，不能假设有实践。",
+          "choices": [
+            "追问结果与验证方式",
+            "追问技术选型与方法",
+            "追问本人做过的具体工作"
+          ],
+          "index": 0
+        }
+      ],
+      "steps": [
+        {
+          "tool": "检索依据",
+          "observation": "Redis · 有实践描述"
+        },
+        {
+          "tool": "选择工具",
+          "observation": "检查行动和结果",
+          "kind": "choice"
+        },
+        {
+          "tool": "检查行动和结果",
+          "observation": "方法或技术选择尚不明确",
+          "kind": "tool"
+        },
+        {
+          "tool": "选择工具",
+          "observation": "核对经历来源",
+          "kind": "choice"
+        },
+        {
+          "tool": "核对经历来源",
+          "observation": "项目经历 1 · 有实践描述",
+          "kind": "tool"
+        },
+        {
+          "tool": "选择追问",
+          "observation": "追问结果与验证方式",
+          "kind": "choice"
+        },
+        {
+          "tool": "核对模型选择",
+          "observation": "追问结果与验证方式与已发现的缺口不符，优先补缺"
+        },
+        {
+          "tool": "结束",
+          "observation": "追问技术选型与方法"
+        }
+      ],
+      "proposal": "result",
+      "action": "method",
+      "question": "Redis · 你选了什么方法？哪一个限制让你做出这个选择？"
+    },
+    {
+      "scenario": {
+        "id": "docker-action",
+        "title": "个人分工",
+        "jd": "熟悉 Docker",
+        "section": "项目经历 1",
+        "excerpt": "参与 Docker 容器迁移项目并发布了 3 个版本。",
+        "level": "practice",
+        "expected": "action",
+        "reason": "仅说明参与项目和发布规模，需要核实自己具体做了什么。"
+      },
+      "skill": "Docker",
+      "evidence": "参与 Docker 容器迁移项目并发布了 3 个版本",
+      "decisions": [
+        {
+          "task": "技能：Docker。简历：有实践描述。 选择最有用的检查。",
+          "choices": [
+            "检查行动和结果",
+            "核对经历来源",
+            "检查岗位要求"
+          ],
+          "index": 0
+        },
+        {
+          "task": "技能：Docker。简历：有实践描述。没有写清你亲自完成的动作 选择最有用的检查。",
+          "choices": [
+            "核对经历来源",
+            "检查岗位要求",
+            "结束检查，选择追问"
+          ],
+          "index": 0
+        },
+        {
+          "task": "技能：Docker。简历：有实践描述。没有写清你亲自完成的动作。项目经历 1 · 有实践描述 选择下一步。优先追问缺少的信息，不能假设有实践。",
+          "choices": [
+            "追问结果与验证方式",
+            "追问技术选型与方法",
+            "追问本人做过的具体工作"
+          ],
+          "index": 0
+        }
+      ],
+      "steps": [
+        {
+          "tool": "检索依据",
+          "observation": "Docker · 有实践描述"
+        },
+        {
+          "tool": "选择工具",
+          "observation": "检查行动和结果",
+          "kind": "choice"
+        },
+        {
+          "tool": "检查行动和结果",
+          "observation": "没有写清你亲自完成的动作",
+          "kind": "tool"
+        },
+        {
+          "tool": "选择工具",
+          "observation": "核对经历来源",
+          "kind": "choice"
+        },
+        {
+          "tool": "核对经历来源",
+          "observation": "项目经历 1 · 有实践描述",
+          "kind": "tool"
+        },
+        {
+          "tool": "选择追问",
+          "observation": "追问结果与验证方式",
+          "kind": "choice"
+        },
+        {
+          "tool": "核对模型选择",
+          "observation": "追问结果与验证方式与已发现的缺口不符，优先补缺"
+        },
+        {
+          "tool": "结束",
+          "observation": "追问本人做过的具体工作"
+        }
+      ],
+      "proposal": "result",
+      "action": "action",
+      "question": "Docker · 你亲自做了哪一步？请描述一项具体操作和对应的交付物。"
+    },
+    {
+      "scenario": {
+        "id": "sql-verify",
+        "title": "核实指标",
+        "jd": "熟悉 SQL",
+        "section": "实习经历 1",
+        "excerpt": "我用 SQL 编写聚合查询，将日报处理时间缩短至 10 分钟。",
+        "level": "practice",
+        "expected": "result",
+        "reason": "已有耗时数据，本题优先核实测量方式和比较基准。"
+      },
+      "skill": "SQL",
+      "evidence": "我用 SQL 编写聚合查询",
+      "decisions": [
+        {
+          "task": "技能：SQL。简历：有实践描述。 选择最有用的检查。",
+          "choices": [
+            "检查行动和结果",
+            "核对经历来源",
+            "检查岗位要求"
+          ],
+          "index": 0
+        },
+        {
+          "task": "技能：SQL。简历：有实践描述。结果缺少可核验线索 选择最有用的检查。",
+          "choices": [
+            "核对经历来源",
+            "检查岗位要求",
+            "结束检查，选择追问"
+          ],
+          "index": 0
+        },
+        {
+          "task": "技能：SQL。简历：有实践描述。结果缺少可核验线索。实习经历 1 · 有实践描述 选择下一步。优先追问缺少的信息，不能假设有实践。",
+          "choices": [
+            "追问结果与验证方式",
+            "追问技术选型与方法",
+            "追问本人做过的具体工作"
+          ],
+          "index": 0
+        }
+      ],
+      "steps": [
+        {
+          "tool": "检索依据",
+          "observation": "SQL · 有实践描述"
+        },
+        {
+          "tool": "选择工具",
+          "observation": "检查行动和结果",
+          "kind": "choice"
+        },
+        {
+          "tool": "检查行动和结果",
+          "observation": "结果缺少可核验线索",
+          "kind": "tool"
+        },
+        {
+          "tool": "选择工具",
+          "observation": "核对经历来源",
+          "kind": "choice"
+        },
+        {
+          "tool": "核对经历来源",
+          "observation": "实习经历 1 · 有实践描述",
+          "kind": "tool"
+        },
+        {
+          "tool": "选择追问",
+          "observation": "追问结果与验证方式",
+          "kind": "choice"
+        },
+        {
+          "tool": "结束",
+          "observation": "追问结果与验证方式"
+        }
+      ],
+      "proposal": "result",
+      "action": "result",
+      "question": "SQL · 你怎样验证结果？可以写下验收方式、测试用例或真实数据。"
+    },
+    {
+      "scenario": {
+        "id": "vue-result",
+        "title": "缺少验证",
+        "jd": "熟悉 Vue",
+        "section": "项目经历 2",
+        "excerpt": "基于 Vue 实现课程搜索和分页。",
+        "level": "practice",
+        "expected": "result",
+        "reason": "技术与操作明确，还缺少搜索正确性或验收说明。"
+      },
+      "skill": "Vue",
+      "evidence": "基于 Vue 实现课程搜索和分页",
+      "decisions": [
+        {
+          "task": "技能：Vue。简历：有实践描述。 选择最有用的检查。",
+          "choices": [
+            "检查行动和结果",
+            "核对经历来源",
+            "检查岗位要求"
+          ],
+          "index": 0
+        },
+        {
+          "task": "技能：Vue。简历：有实践描述。结果缺少可核验线索 选择最有用的检查。",
+          "choices": [
+            "核对经历来源",
+            "检查岗位要求",
+            "结束检查，选择追问"
+          ],
+          "index": 0
+        },
+        {
+          "task": "技能：Vue。简历：有实践描述。结果缺少可核验线索。项目经历 2 · 有实践描述 选择下一步。优先追问缺少的信息，不能假设有实践。",
+          "choices": [
+            "追问结果与验证方式",
+            "追问技术选型与方法",
+            "追问本人做过的具体工作"
+          ],
+          "index": 0
+        }
+      ],
+      "steps": [
+        {
+          "tool": "检索依据",
+          "observation": "Vue · 有实践描述"
+        },
+        {
+          "tool": "选择工具",
+          "observation": "检查行动和结果",
+          "kind": "choice"
+        },
+        {
+          "tool": "检查行动和结果",
+          "observation": "结果缺少可核验线索",
+          "kind": "tool"
+        },
+        {
+          "tool": "选择工具",
+          "observation": "核对经历来源",
+          "kind": "choice"
+        },
+        {
+          "tool": "核对经历来源",
+          "observation": "项目经历 2 · 有实践描述",
+          "kind": "tool"
+        },
+        {
+          "tool": "选择追问",
+          "observation": "追问结果与验证方式",
+          "kind": "choice"
+        },
+        {
+          "tool": "结束",
+          "observation": "追问结果与验证方式"
+        }
+      ],
+      "proposal": "result",
+      "action": "result",
+      "question": "Vue · 你怎样验证结果？可以写下验收方式、测试用例或真实数据。"
+    },
+    {
+      "scenario": {
+        "id": "rag-method",
+        "title": "缺少方案",
+        "jd": "熟悉 RAG",
+        "section": "项目经历 1",
+        "excerpt": "搭建 RAG 问答模块并完成课程验收。",
+        "level": "practice",
+        "expected": "method",
+        "reason": "项目已验收，优先追问检索方案和取舍。"
+      },
+      "skill": "RAG",
+      "evidence": "搭建 RAG 问答模块并完成课程验收",
+      "decisions": [
+        {
+          "task": "技能：RAG。简历：有实践描述。 选择最有用的检查。",
+          "choices": [
+            "检查行动和结果",
+            "核对经历来源",
+            "检查岗位要求"
+          ],
+          "index": 0
+        },
+        {
+          "task": "技能：RAG。简历：有实践描述。方法或技术选择尚不明确 选择最有用的检查。",
+          "choices": [
+            "核对经历来源",
+            "检查岗位要求",
+            "结束检查，选择追问"
+          ],
+          "index": 0
+        },
+        {
+          "task": "技能：RAG。简历：有实践描述。方法或技术选择尚不明确。项目经历 1 · 有实践描述 选择下一步。优先追问缺少的信息，不能假设有实践。",
+          "choices": [
+            "追问结果与验证方式",
+            "追问技术选型与方法",
+            "追问本人做过的具体工作"
+          ],
+          "index": 0
+        }
+      ],
+      "steps": [
+        {
+          "tool": "检索依据",
+          "observation": "RAG · 有实践描述"
+        },
+        {
+          "tool": "选择工具",
+          "observation": "检查行动和结果",
+          "kind": "choice"
+        },
+        {
+          "tool": "检查行动和结果",
+          "observation": "方法或技术选择尚不明确",
+          "kind": "tool"
+        },
+        {
+          "tool": "选择工具",
+          "observation": "核对经历来源",
+          "kind": "choice"
+        },
+        {
+          "tool": "核对经历来源",
+          "observation": "项目经历 1 · 有实践描述",
+          "kind": "tool"
+        },
+        {
+          "tool": "选择追问",
+          "observation": "追问结果与验证方式",
+          "kind": "choice"
+        },
+        {
+          "tool": "核对模型选择",
+          "observation": "追问结果与验证方式与已发现的缺口不符，优先补缺"
+        },
+        {
+          "tool": "结束",
+          "observation": "追问技术选型与方法"
+        }
+      ],
+      "proposal": "result",
+      "action": "method",
+      "question": "RAG · 你选了什么方法？哪一个限制让你做出这个选择？"
+    },
+    {
+      "scenario": {
+        "id": "history",
+        "title": "旧版实践",
+        "jd": "熟悉 Python",
+        "section": "专业技能",
+        "excerpt": "Python、Git",
+        "history": "使用 Python 开发课程排班脚本。",
+        "level": "mention",
+        "expected": "result",
+        "reason": "先核对旧版经历，再追问如何检查排班结果。"
+      },
+      "skill": "Python",
+      "evidence": "Python、Git",
+      "decisions": [
+        {
+          "task": "技能：Python。简历：仅提及。历史版本有相关实践原句，需本人核实 选择最有用的检查。",
+          "choices": [
+            "检查行动和结果",
+            "核对经历来源",
+            "检查岗位要求"
+          ],
+          "index": 0
+        },
+        {
+          "task": "技能：Python。简历：仅提及。历史版本有相关实践原句，需本人核实。结果缺少可核验线索 选择最有用的检查。",
+          "choices": [
+            "核对经历来源",
+            "检查岗位要求",
+            "结束检查，选择追问"
+          ],
+          "index": 0
+        },
+        {
+          "task": "技能：Python。简历：仅提及。历史版本有相关实践原句，需本人核实。结果缺少可核验线索。历史项目 · 待本人核实 选择下一步。优先追问缺少的信息，不能假设有实践。",
+          "choices": [
+            "追问结果与验证方式",
+            "追问技术选型与方法",
+            "追问本人做过的具体工作"
+          ],
+          "index": 0
+        }
+      ],
+      "steps": [
+        {
+          "tool": "检索依据",
+          "observation": "Python · 仅提及"
+        },
+        {
+          "tool": "检索经历库",
+          "observation": "历史版本有相关实践原句，需本人核实"
+        },
+        {
+          "tool": "选择工具",
+          "observation": "检查行动和结果",
+          "kind": "choice"
+        },
+        {
+          "tool": "检查行动和结果",
+          "observation": "结果缺少可核验线索",
+          "kind": "tool"
+        },
+        {
+          "tool": "选择工具",
+          "observation": "核对经历来源",
+          "kind": "choice"
+        },
+        {
+          "tool": "核对经历来源",
+          "observation": "历史项目 · 待本人核实",
+          "kind": "tool"
+        },
+        {
+          "tool": "选择追问",
+          "observation": "追问结果与验证方式",
+          "kind": "choice"
+        },
+        {
+          "tool": "结束",
+          "observation": "追问结果与验证方式"
+        }
+      ],
+      "proposal": "result",
+      "action": "result",
+      "question": "Python · 请先核对「旧版 · 课程平台」中的经历是否适用于当前岗位。你怎样验证结果？可以写下验收方式、测试用例或真实数据。"
+    },
+    {
+      "scenario": {
+        "id": "review-only",
+        "title": "只有复盘",
+        "jd": "熟悉 FastAPI",
+        "section": "个人简介",
+        "excerpt": "课程助教，负责答疑。",
+        "review": "可以补充 FastAPI 项目的接口验收指标。",
+        "level": "missing",
+        "expected": "skip",
+        "reason": "复盘只给了建议，缺少相应实践原文，本题选择停止。"
+      },
+      "skill": "FastAPI",
+      "evidence": null,
+      "decisions": [
+        {
+          "task": "技能：FastAPI。简历：未找到。可关注验证结果，仅供参考 选择最有用的检查。",
+          "choices": [
+            "检查岗位要求"
+          ],
+          "index": 0
+        },
+        {
+          "task": "技能：FastAPI。简历：未找到。可关注验证结果，仅供参考。FastAPI · 先确认是否实际做过 选择下一步。优先追问缺少的信息，不能假设有实践。",
+          "choices": [
+            "追问本人做过的具体工作",
+            "停止追问，保留现状"
+          ],
+          "index": 0
+        }
+      ],
+      "steps": [
+        {
+          "tool": "检索依据",
+          "observation": "FastAPI · 未找到"
+        },
+        {
+          "tool": "复盘建议",
+          "observation": "可关注验证结果，仅供参考"
+        },
+        {
+          "tool": "唯一选项",
+          "observation": "检查岗位要求",
+          "kind": "auto"
+        },
+        {
+          "tool": "检查岗位要求",
+          "observation": "FastAPI · 先确认是否实际做过",
+          "kind": "tool"
+        },
+        {
+          "tool": "选择追问",
+          "observation": "追问本人做过的具体工作",
+          "kind": "choice"
+        },
+        {
+          "tool": "结束",
+          "observation": "追问本人做过的具体工作"
+        }
+      ],
+      "proposal": "action",
+      "action": "action",
+      "question": "FastAPI · 你亲自做了哪一步？请描述一项具体操作和对应的交付物。"
+    },
+    {
+      "scenario": {
+        "id": "typescript",
+        "title": "技能清单",
+        "jd": "熟悉 TypeScript",
+        "section": "专业技能",
+        "excerpt": "TypeScript、Git",
+        "level": "mention",
+        "expected": "action",
+        "reason": "清单只提到技术，先核实是否亲自完成过具体操作。"
+      },
+      "skill": "TypeScript",
+      "evidence": "TypeScript、Git",
+      "decisions": [
+        {
+          "task": "技能：TypeScript。简历：仅提及。 选择最有用的检查。",
+          "choices": [
+            "核对经历来源",
+            "检查岗位要求"
+          ],
+          "index": 0
+        },
+        {
+          "task": "技能：TypeScript。简历：仅提及。专业技能 · 仅提及 选择最有用的检查。",
+          "choices": [
+            "检查岗位要求",
+            "结束检查，选择追问"
+          ],
+          "index": 0
+        },
+        {
+          "task": "技能：TypeScript。简历：仅提及。专业技能 · 仅提及。TypeScript · 先确认是否实际做过 选择下一步。优先追问缺少的信息，不能假设有实践。",
+          "choices": [
+            "追问本人做过的具体工作",
+            "停止追问，保留现状"
+          ],
+          "index": 0
+        }
+      ],
+      "steps": [
+        {
+          "tool": "检索依据",
+          "observation": "TypeScript · 仅提及"
+        },
+        {
+          "tool": "选择工具",
+          "observation": "核对经历来源",
+          "kind": "choice"
+        },
+        {
+          "tool": "核对经历来源",
+          "observation": "专业技能 · 仅提及",
+          "kind": "tool"
+        },
+        {
+          "tool": "选择工具",
+          "observation": "检查岗位要求",
+          "kind": "choice"
+        },
+        {
+          "tool": "检查岗位要求",
+          "observation": "TypeScript · 先确认是否实际做过",
+          "kind": "tool"
+        },
+        {
+          "tool": "选择追问",
+          "observation": "追问本人做过的具体工作",
+          "kind": "choice"
+        },
+        {
+          "tool": "结束",
+          "observation": "追问本人做过的具体工作"
+        }
+      ],
+      "proposal": "action",
+      "action": "action",
+      "question": "TypeScript · 你亲自做了哪一步？请描述一项具体操作和对应的交付物。"
+    },
+    {
+      "scenario": {
+        "id": "learning",
+        "title": "仍在学习",
+        "jd": "熟悉 RAG",
+        "section": "个人简介",
+        "excerpt": "正在学习 RAG 问答技术。",
+        "level": "learning",
+        "expected": "skip",
+        "reason": "学习计划不能作为已完成的项目，本题选择停止。"
+      },
+      "skill": "RAG",
+      "evidence": "正在学习 RAG 问答技术",
+      "decisions": [
+        {
+          "task": "技能：RAG。简历：学习或计划。 选择最有用的检查。",
+          "choices": [
+            "核对经历来源",
+            "检查岗位要求"
+          ],
+          "index": 0
+        },
+        {
+          "task": "技能：RAG。简历：学习或计划。个人简介 · 学习或计划 选择最有用的检查。",
+          "choices": [
+            "检查岗位要求",
+            "结束检查，选择追问"
+          ],
+          "index": 0
+        },
+        {
+          "task": "技能：RAG。简历：学习或计划。个人简介 · 学习或计划。RAG · 先确认是否实际做过 选择下一步。优先追问缺少的信息，不能假设有实践。",
+          "choices": [
+            "追问本人做过的具体工作",
+            "停止追问，保留现状"
+          ],
+          "index": 0
+        }
+      ],
+      "steps": [
+        {
+          "tool": "检索依据",
+          "observation": "RAG · 学习或计划"
+        },
+        {
+          "tool": "选择工具",
+          "observation": "核对经历来源",
+          "kind": "choice"
+        },
+        {
+          "tool": "核对经历来源",
+          "observation": "个人简介 · 学习或计划",
+          "kind": "tool"
+        },
+        {
+          "tool": "选择工具",
+          "observation": "检查岗位要求",
+          "kind": "choice"
+        },
+        {
+          "tool": "检查岗位要求",
+          "observation": "RAG · 先确认是否实际做过",
+          "kind": "tool"
+        },
+        {
+          "tool": "选择追问",
+          "observation": "追问本人做过的具体工作",
+          "kind": "choice"
+        },
+        {
+          "tool": "结束",
+          "observation": "追问本人做过的具体工作"
+        }
+      ],
+      "proposal": "action",
+      "action": "action",
+      "question": "RAG · 你亲自做了哪一步？请描述一项具体操作和对应的交付物。"
+    },
+    {
+      "scenario": {
+        "id": "missing",
+        "title": "没有证据",
+        "jd": "熟悉 Docker",
+        "section": "项目经历 2",
+        "excerpt": "维护课程文档和入门指南。",
+        "level": "missing",
+        "expected": "skip",
+        "reason": "原文没有容器相关记录，本题选择停止。"
+      },
+      "skill": "Docker",
+      "evidence": null,
+      "decisions": [
+        {
+          "task": "技能：Docker。简历：未找到。 选择最有用的检查。",
+          "choices": [
+            "检查岗位要求"
+          ],
+          "index": 0
+        },
+        {
+          "task": "技能：Docker。简历：未找到。Docker · 先确认是否实际做过 选择下一步。优先追问缺少的信息，不能假设有实践。",
+          "choices": [
+            "追问本人做过的具体工作",
+            "停止追问，保留现状"
+          ],
+          "index": 0
+        }
+      ],
+      "steps": [
+        {
+          "tool": "检索依据",
+          "observation": "Docker · 未找到"
+        },
+        {
+          "tool": "唯一选项",
+          "observation": "检查岗位要求",
+          "kind": "auto"
+        },
+        {
+          "tool": "检查岗位要求",
+          "observation": "Docker · 先确认是否实际做过",
+          "kind": "tool"
+        },
+        {
+          "tool": "选择追问",
+          "observation": "追问本人做过的具体工作",
+          "kind": "choice"
+        },
+        {
+          "tool": "结束",
+          "observation": "追问本人做过的具体工作"
+        }
+      ],
+      "proposal": "action",
+      "action": "action",
+      "question": "Docker · 你亲自做了哪一步？请描述一项具体操作和对应的交付物。"
+    },
+    {
+      "scenario": {
+        "id": "history-task",
+        "title": "跨版本匹配",
+        "jd": "使用 React 接入视频通话",
+        "section": "项目经历 1",
+        "excerpt": "使用 React 开发课程列表。",
+        "history": "使用 React 接入视频通话并实现静音控制。",
+        "level": "practice",
+        "expected": "result",
+        "reason": "只有旧版涉及视频通话，先核对来源，再核实通话验收方式。"
+      },
+      "skill": "React",
+      "evidence": "使用 React 开发课程列表",
+      "decisions": [
+        {
+          "task": "技能：React。简历：有实践描述。历史版本有相关实践原句，需本人核实 选择最有用的检查。",
+          "choices": [
+            "检查行动和结果",
+            "核对经历来源",
+            "检查岗位要求"
+          ],
+          "index": 0
+        },
+        {
+          "task": "技能：React。简历：有实践描述。历史版本有相关实践原句，需本人核实。结果缺少可核验线索 选择最有用的检查。",
+          "choices": [
+            "核对经历来源",
+            "检查岗位要求",
+            "结束检查，选择追问"
+          ],
+          "index": 0
+        },
+        {
+          "task": "技能：React。简历：有实践描述。历史版本有相关实践原句，需本人核实。结果缺少可核验线索。历史项目 · 待本人核实 选择下一步。优先追问缺少的信息，不能假设有实践。",
+          "choices": [
+            "追问结果与验证方式",
+            "追问技术选型与方法",
+            "追问本人做过的具体工作"
+          ],
+          "index": 0
+        }
+      ],
+      "steps": [
+        {
+          "tool": "检索依据",
+          "observation": "React · 有实践描述"
+        },
+        {
+          "tool": "检索经历库",
+          "observation": "历史版本有相关实践原句，需本人核实"
+        },
+        {
+          "tool": "选择工具",
+          "observation": "检查行动和结果",
+          "kind": "choice"
+        },
+        {
+          "tool": "检查行动和结果",
+          "observation": "结果缺少可核验线索",
+          "kind": "tool"
+        },
+        {
+          "tool": "选择工具",
+          "observation": "核对经历来源",
+          "kind": "choice"
+        },
+        {
+          "tool": "核对经历来源",
+          "observation": "历史项目 · 待本人核实",
+          "kind": "tool"
+        },
+        {
+          "tool": "选择追问",
+          "observation": "追问结果与验证方式",
+          "kind": "choice"
+        },
+        {
+          "tool": "结束",
+          "observation": "追问结果与验证方式"
+        }
+      ],
+      "proposal": "result",
+      "action": "result",
+      "question": "React · 请先核对「旧版 · 课程平台」中的经历是否适用于当前岗位。你怎样验证结果？可以写下验收方式、测试用例或真实数据。"
+    },
+    {
+      "scenario": {
+        "id": "negative",
+        "title": "明确否定",
+        "jd": "熟悉 Python",
+        "section": "个人简介",
+        "excerpt": "暂无 Python 实践经验。",
+        "level": "negative",
+        "direct": true,
+        "expected": "skip",
+        "reason": "本人明确说明没有实践，停止追问。"
+      },
+      "skill": "Python",
+      "evidence": "暂无 Python 实践经验",
+      "decisions": [],
+      "steps": [
+        {
+          "tool": "检索依据",
+          "observation": "Python · 明确否定"
+        },
+        {
+          "tool": "结束",
+          "observation": "停止追问，保留现状"
+        }
+      ],
+      "proposal": null,
+      "action": "skip",
+      "question": "Python · 如果没有实际做过，可以跳过，不必把学习计划写成已完成的项目。"
+    },
+    {
+      "scenario": {
+        "id": "conflict",
+        "title": "描述矛盾",
+        "jd": "熟悉 Redis",
+        "section": "个人简介",
+        "excerpt": "没有 Redis 经验。使用 Redis 开发了缓存模块。",
+        "level": "conflict",
+        "direct": true,
+        "expected": "verify",
+        "reason": "否定与实践描述同时出现，先请本人核对原文。"
+      },
+      "skill": "Redis",
+      "evidence": "使用 Redis 开发了缓存模块",
+      "decisions": [],
+      "steps": [
+        {
+          "tool": "检索依据",
+          "observation": "Redis · 描述有冲突"
+        },
+        {
+          "tool": "结束",
+          "observation": "核对冲突原文"
+        }
+      ],
+      "proposal": null,
+      "action": "verify",
+      "question": "Redis · 两处原文有出入。请核对时间和分工，再回到相应经历修正原文。"
+    },
+    {
+      "scenario": {
+        "id": "wrong-task",
+        "title": "任务不符",
+        "jd": "使用 React 接入视频通话",
+        "section": "项目经历 1",
+        "excerpt": "使用 React 开发选课界面并实现筛选功能。",
+        "level": "practice",
+        "direct": true,
+        "expected": "skip",
+        "reason": "同样使用 React，选课筛选不能证明做过视频通话。"
+      },
+      "skill": "React",
+      "evidence": "使用 React 开发选课界面并实现筛选功能",
+      "decisions": [],
+      "steps": [
+        {
+          "tool": "检索依据",
+          "observation": "React · 有实践描述"
+        },
+        {
+          "tool": "核对岗位任务",
+          "observation": "任务证据不足，停止引用和追问"
+        },
+        {
+          "tool": "结束",
+          "observation": "停止追问，保留现状"
+        }
+      ],
+      "proposal": null,
+      "action": "skip",
+      "question": "React · 如果没有实际做过，可以跳过，不必把学习计划写成已完成的项目。"
+    },
+    {
+      "scenario": {
+        "id": "no-evidence",
+        "title": "建议无依据",
+        "jd": "使用 SQL 编写留存分析报表",
+        "section": "个人简介",
+        "excerpt": "在课程小组整理文档。",
+        "review": "建议展示 SQL 留存分析报表的验收结果。",
+        "level": "missing",
+        "direct": true,
+        "expected": "skip",
+        "reason": "只有复盘提到报表，没有能支持该岗位任务的经历。"
+      },
+      "skill": "SQL",
+      "evidence": null,
+      "decisions": [],
+      "steps": [
+        {
+          "tool": "检索依据",
+          "observation": "SQL · 未找到"
+        },
+        {
+          "tool": "核对岗位任务",
+          "observation": "任务证据不足，停止引用和追问"
+        },
+        {
+          "tool": "结束",
+          "observation": "停止追问，保留现状"
+        }
+      ],
+      "proposal": null,
+      "action": "skip",
+      "question": "SQL · 如果没有实际做过，可以跳过，不必把学习计划写成已完成的项目。"
+    }
+  ]
+}
