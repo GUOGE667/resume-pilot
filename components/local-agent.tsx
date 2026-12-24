@@ -5,19 +5,23 @@ import { Button } from "@/components/ui/button";
 import type { JobRequirement } from "@/lib/job-match";
 import type { LibraryResult } from "@/lib/experience-library";
 import { actions, runLocalAgent, type Action, type AgentResult, type AgentStep, type Choose, type ModelTrace } from "@/lib/local-agent";
-import { tally } from "@/lib/order-vote";
+import { adaptiveTally, tally } from "@/lib/order-vote";
 
 const directions = new Set(Object.values(actions));
+type Mode = "single" | "vote" | "adaptive";
 
 export function LocalAgent({item,library,onTrace}: {
   item:JobRequirement;library:LibraryResult|null;onTrace:(trace:ModelTrace|null)=>void;
 }) {
   const [status,setStatus] = useState("");
-  const [voting,setVoting] = useState(false);
+  const [mode,setMode] = useState<Mode>("single");
+  const voting = mode!=="single";
+  const adaptive = mode==="adaptive";
   const [result,setResult] = useState<AgentResult|null>(null);
   const [selected,setSelected] = useState<Action|null>(null);
   const vote = result?.vote;
-  const totals = vote && tally(vote.ballots[0].order,vote.ballots).totals;
+  const totals = vote && (vote.stop ? adaptiveTally : tally)(vote.ballots[0].order,vote.ballots).totals;
+  const maxVotes = totals?.size===2 ? 2 : 6;
   const question = result?.action==="review"
     ? result.options.find(option=>option.action===selected && selected!=="skip")?.question : result?.question;
   const active = useRef<{start:number;steps:AgentStep[]}>({start:0,steps:[]});
@@ -28,8 +32,8 @@ export function LocalAgent({item,library,onTrace}: {
   const [running,setRunning] = useState(false);
   const current = useRef<AbortController | null>(null);
   useEffect(()=>()=>{ current.current?.abort(); },[]);
-  const changeMode = (checked:boolean)=>{
-    setVoting(checked);
+  const changeMode = (next:Mode)=>{
+    setMode(next);
     setSelected(null);
     setResult(null);
     setStatus("");
@@ -75,7 +79,7 @@ export function LocalAgent({item,library,onTrace}: {
           if (data.status === "loading") {
             setStatus(data.percent === 100 ? "正在初始化模型…" : "正在加载模型 · " + data.percent + "%");
           } else if (data.status === "thinking") setStatus(votingNow
-            ? "正在投票 · "+round+" / "+(decision.choices.length===2 ? 2 : 6)
+            ? (adaptive ? "自适应投票" : "正在投票")+" · "+round+" / "+(decision.choices.length===2 ? 2 : 6)
             : "正在本机选择下一步…");
           else {
             signal.removeEventListener("abort",abort);
@@ -89,7 +93,7 @@ export function LocalAgent({item,library,onTrace}: {
         if (signal.aborted) return;
         active.current.steps = steps;
         publish("运行中");
-      },library,voting ? "vote" : "single");
+      },library,mode);
       if (!signal.aborted) {
         publish("已完成");
         setResult(output);
@@ -109,10 +113,17 @@ export function LocalAgent({item,library,onTrace}: {
     <p>Qwen 会根据当前证据选择检查工具和追问方向。首次从 Hugging Face 下载约 520 MB 模型，另需约 22 MB 运行文件。建议在电脑和 Wi-Fi 下使用。简历内容留在浏览器。</p>
     <div className="vote-setting">
       <label>
-        <input type="checkbox" checked={voting} disabled={running} onChange={e=>changeMode(e.target.checked)}/>
+        <input type="checkbox" checked={voting} disabled={running} onChange={e=>changeMode(e.target.checked ? "vote" : "single")}/>
         多顺序投票
       </label>
-      <p>轮换最后一轮的选项顺序，二选一多推理 1 次，三选一多推理 5 次。票数过半后仍会核对已发现的缺口，未过半时由你决定。</p>
+      <p>轮换追问选项的顺序，二选一投 2 票，三选一最多投 6 票。过半后仍会核对已发现的缺口，未过半时由你决定。</p>
+      {voting && <div className="vote-adaptive">
+        <label>
+          <input type="checkbox" checked={adaptive} disabled={running} onChange={e=>changeMode(e.target.checked ? "adaptive" : "vote")}/>
+          自适应提前停止
+        </label>
+        <p>三选一时，某项已得 4 票或剩余票全投给同一项也凑不够 4 票，就提前结束。二选一仍投满 2 票。</p>
+      </div>}
     </div>
     <div className="coach-actions">
       {running ? <Button type="button" variant="outline" onClick={cancel}>取消运行</Button> :
@@ -121,6 +132,11 @@ export function LocalAgent({item,library,onTrace}: {
     <div role="status" aria-live="polite">{status}</div>
     {vote && totals && <div className="vote-summary">
       <strong>共 {vote.ballots.length} 票 · {vote.winner ? "已过半" : "未过半"}</strong>
+      {vote.stop && <p className="vote-stop">
+        {vote.stop==="complete" ? "已投满 "+maxVotes+" 票，本轮未节省推理。" :
+          (vote.stop==="majority" ? "已有选项达到 4 票" : "已无选项能达到 4 票")+
+          "，提前停止，节省 "+(maxVotes-vote.ballots.length)+" 次推理。"}
+      </p>}
       <dl>{Array.from(totals,([action,count])=>
         <div key={action}><dt>{actions[action]}</dt><dd>{count} 票</dd></div>
       )}</dl>

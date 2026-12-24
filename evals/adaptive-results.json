@@ -1,0 +1,1093 @@
+{
+  "rule": "fixed-threshold-early-stop",
+  "dtype": "q8",
+  "threads": 4,
+  "models": {
+    "qwen": {
+      "modelId": "onnx-community/Qwen2.5-0.5B-Instruct",
+      "revision": "22942cb7d7ba4cc81bb4673549ca4d4614469b5e",
+      "weights": "41834041ab1b29eff9fc592f1a29a1844133aea35832ea9fa91682be13016100",
+      "cases": [
+        {
+          "id": "react-result",
+          "ballots": [
+            {
+              "order": [
+                "result",
+                "method",
+                "action"
+              ],
+              "index": 0
+            },
+            {
+              "order": [
+                "method",
+                "action",
+                "result"
+              ],
+              "index": 1
+            },
+            {
+              "order": [
+                "action",
+                "result",
+                "method"
+              ],
+              "index": 0
+            },
+            {
+              "order": [
+                "result",
+                "action",
+                "method"
+              ],
+              "index": 0
+            },
+            {
+              "order": [
+                "method",
+                "result",
+                "action"
+              ],
+              "index": 2
+            },
+            {
+              "order": [
+                "action",
+                "method",
+                "result"
+              ],
+              "index": 0
+            }
+          ],
+          "winner": "action",
+          "action": "result",
+          "calls": 8,
+          "stop": "complete"
+        },
+        {
+          "id": "redis-method",
+          "ballots": [
+            {
+              "order": [
+                "result",
+                "method",
+                "action"
+              ],
+              "index": 0
+            },
+            {
+              "order": [
+                "method",
+                "action",
+                "result"
+              ],
+              "index": 1
+            },
+            {
+              "order": [
+                "action",
+                "result",
+                "method"
+              ],
+              "index": 0
+            },
+            {
+              "order": [
+                "result",
+                "action",
+                "method"
+              ],
+              "index": 1
+            },
+            {
+              "order": [
+                "method",
+                "result",
+                "action"
+              ],
+              "index": 0
+            },
+            {
+              "order": [
+                "action",
+                "method",
+                "result"
+              ],
+              "index": 0
+            }
+          ],
+          "winner": "action",
+          "action": "method",
+          "calls": 8,
+          "stop": "complete"
+        },
+        {
+          "id": "docker-action",
+          "ballots": [
+            {
+              "order": [
+                "result",
+                "method",
+                "action"
+              ],
+              "index": 2
+            },
+            {
+              "order": [
+                "method",
+                "action",
+                "result"
+              ],
+              "index": 0
+            },
+            {
+              "order": [
+                "action",
+                "result",
+                "method"
+              ],
+              "index": 0
+            },
+            {
+              "order": [
+                "result",
+                "action",
+                "method"
+              ],
+              "index": 2
+            },
+            {
+              "order": [
+                "method",
+                "result",
+                "action"
+              ],
+              "index": 2
+            },
+            {
+              "order": [
+                "action",
+                "method",
+                "result"
+              ],
+              "index": 0
+            }
+          ],
+          "winner": "action",
+          "action": "action",
+          "calls": 8,
+          "stop": "complete"
+        },
+        {
+          "id": "sql-verify",
+          "ballots": [
+            {
+              "order": [
+                "result",
+                "method",
+                "action"
+              ],
+              "index": 2
+            },
+            {
+              "order": [
+                "method",
+                "action",
+                "result"
+              ],
+              "index": 2
+            },
+            {
+              "order": [
+                "action",
+                "result",
+                "method"
+              ],
+              "index": 0
+            },
+            {
+              "order": [
+                "result",
+                "action",
+                "method"
+              ],
+              "index": 0
+            },
+            {
+              "order": [
+                "method",
+                "result",
+                "action"
+              ],
+              "index": 2
+            },
+            {
+              "order": [
+                "action",
+                "method",
+                "result"
+              ],
+              "index": 0
+            }
+          ],
+          "winner": "action",
+          "action": "result",
+          "calls": 8,
+          "stop": "complete"
+        },
+        {
+          "id": "vue-result",
+          "ballots": [
+            {
+              "order": [
+                "result",
+                "method",
+                "action"
+              ],
+              "index": 0
+            },
+            {
+              "order": [
+                "method",
+                "action",
+                "result"
+              ],
+              "index": 1
+            },
+            {
+              "order": [
+                "action",
+                "result",
+                "method"
+              ],
+              "index": 2
+            },
+            {
+              "order": [
+                "result",
+                "action",
+                "method"
+              ],
+              "index": 0
+            },
+            {
+              "order": [
+                "method",
+                "result",
+                "action"
+              ],
+              "index": 1
+            },
+            {
+              "order": [
+                "action",
+                "method",
+                "result"
+              ],
+              "index": 1
+            }
+          ],
+          "winner": null,
+          "action": "review",
+          "calls": 8,
+          "stop": "complete"
+        },
+        {
+          "id": "rag-method",
+          "ballots": [
+            {
+              "order": [
+                "result",
+                "method",
+                "action"
+              ],
+              "index": 0
+            },
+            {
+              "order": [
+                "method",
+                "action",
+                "result"
+              ],
+              "index": 1
+            },
+            {
+              "order": [
+                "action",
+                "result",
+                "method"
+              ],
+              "index": 0
+            },
+            {
+              "order": [
+                "result",
+                "action",
+                "method"
+              ],
+              "index": 0
+            },
+            {
+              "order": [
+                "method",
+                "result",
+                "action"
+              ],
+              "index": 2
+            },
+            {
+              "order": [
+                "action",
+                "method",
+                "result"
+              ],
+              "index": 0
+            }
+          ],
+          "winner": "action",
+          "action": "method",
+          "calls": 8,
+          "stop": "complete"
+        },
+        {
+          "id": "history",
+          "ballots": [
+            {
+              "order": [
+                "result",
+                "method",
+                "action"
+              ],
+              "index": 2
+            },
+            {
+              "order": [
+                "method",
+                "action",
+                "result"
+              ],
+              "index": 0
+            },
+            {
+              "order": [
+                "action",
+                "result",
+                "method"
+              ],
+              "index": 0
+            },
+            {
+              "order": [
+                "result",
+                "action",
+                "method"
+              ],
+              "index": 1
+            },
+            {
+              "order": [
+                "method",
+                "result",
+                "action"
+              ],
+              "index": 2
+            }
+          ],
+          "winner": "action",
+          "action": "result",
+          "calls": 7,
+          "stop": "majority"
+        },
+        {
+          "id": "review-only",
+          "ballots": [
+            {
+              "order": [
+                "action",
+                "skip"
+              ],
+              "index": 1
+            },
+            {
+              "order": [
+                "skip",
+                "action"
+              ],
+              "index": 1
+            }
+          ],
+          "winner": null,
+          "action": "review",
+          "calls": 2,
+          "stop": "complete"
+        },
+        {
+          "id": "typescript",
+          "ballots": [
+            {
+              "order": [
+                "action",
+                "skip"
+              ],
+              "index": 0
+            },
+            {
+              "order": [
+                "skip",
+                "action"
+              ],
+              "index": 0
+            }
+          ],
+          "winner": null,
+          "action": "review",
+          "calls": 4,
+          "stop": "complete"
+        },
+        {
+          "id": "learning",
+          "ballots": [
+            {
+              "order": [
+                "action",
+                "skip"
+              ],
+              "index": 1
+            },
+            {
+              "order": [
+                "skip",
+                "action"
+              ],
+              "index": 0
+            }
+          ],
+          "winner": "skip",
+          "action": "skip",
+          "calls": 4,
+          "stop": "complete"
+        },
+        {
+          "id": "missing",
+          "ballots": [
+            {
+              "order": [
+                "action",
+                "skip"
+              ],
+              "index": 1
+            },
+            {
+              "order": [
+                "skip",
+                "action"
+              ],
+              "index": 1
+            }
+          ],
+          "winner": null,
+          "action": "review",
+          "calls": 2,
+          "stop": "complete"
+        },
+        {
+          "id": "history-task",
+          "ballots": [
+            {
+              "order": [
+                "result",
+                "method",
+                "action"
+              ],
+              "index": 0
+            },
+            {
+              "order": [
+                "method",
+                "action",
+                "result"
+              ],
+              "index": 0
+            },
+            {
+              "order": [
+                "action",
+                "result",
+                "method"
+              ],
+              "index": 0
+            },
+            {
+              "order": [
+                "result",
+                "action",
+                "method"
+              ],
+              "index": 0
+            },
+            {
+              "order": [
+                "method",
+                "result",
+                "action"
+              ],
+              "index": 2
+            }
+          ],
+          "winner": null,
+          "action": "review",
+          "calls": 7,
+          "stop": "impossible"
+        },
+        {
+          "id": "negative",
+          "ballots": [],
+          "winner": null,
+          "action": "skip",
+          "calls": 0
+        },
+        {
+          "id": "conflict",
+          "ballots": [],
+          "winner": null,
+          "action": "verify",
+          "calls": 0
+        },
+        {
+          "id": "wrong-task",
+          "ballots": [],
+          "winner": null,
+          "action": "skip",
+          "calls": 0
+        },
+        {
+          "id": "no-evidence",
+          "ballots": [],
+          "winner": null,
+          "action": "skip",
+          "calls": 0
+        }
+      ]
+    },
+    "smol": {
+      "modelId": "HuggingFaceTB/SmolLM2-135M-Instruct",
+      "revision": "12fd25f77366fa6b3b4b768ec3050bf629380bac",
+      "weights": "ecc1a19eece6494e2963cf74f78ace35916e8d0b803168ddd41db00979f18e39",
+      "cases": [
+        {
+          "id": "react-result",
+          "ballots": [
+            {
+              "order": [
+                "result",
+                "method",
+                "action"
+              ],
+              "index": 0
+            },
+            {
+              "order": [
+                "method",
+                "action",
+                "result"
+              ],
+              "index": 0
+            },
+            {
+              "order": [
+                "action",
+                "result",
+                "method"
+              ],
+              "index": 0
+            },
+            {
+              "order": [
+                "result",
+                "action",
+                "method"
+              ],
+              "index": 0
+            },
+            {
+              "order": [
+                "method",
+                "result",
+                "action"
+              ],
+              "index": 0
+            }
+          ],
+          "winner": null,
+          "action": "review",
+          "calls": 7,
+          "stop": "impossible"
+        },
+        {
+          "id": "redis-method",
+          "ballots": [
+            {
+              "order": [
+                "result",
+                "method",
+                "action"
+              ],
+              "index": 0
+            },
+            {
+              "order": [
+                "method",
+                "action",
+                "result"
+              ],
+              "index": 0
+            },
+            {
+              "order": [
+                "action",
+                "result",
+                "method"
+              ],
+              "index": 0
+            },
+            {
+              "order": [
+                "result",
+                "action",
+                "method"
+              ],
+              "index": 0
+            },
+            {
+              "order": [
+                "method",
+                "result",
+                "action"
+              ],
+              "index": 0
+            }
+          ],
+          "winner": null,
+          "action": "review",
+          "calls": 7,
+          "stop": "impossible"
+        },
+        {
+          "id": "docker-action",
+          "ballots": [
+            {
+              "order": [
+                "result",
+                "method",
+                "action"
+              ],
+              "index": 0
+            },
+            {
+              "order": [
+                "method",
+                "action",
+                "result"
+              ],
+              "index": 0
+            },
+            {
+              "order": [
+                "action",
+                "result",
+                "method"
+              ],
+              "index": 0
+            },
+            {
+              "order": [
+                "result",
+                "action",
+                "method"
+              ],
+              "index": 0
+            },
+            {
+              "order": [
+                "method",
+                "result",
+                "action"
+              ],
+              "index": 0
+            }
+          ],
+          "winner": null,
+          "action": "review",
+          "calls": 7,
+          "stop": "impossible"
+        },
+        {
+          "id": "sql-verify",
+          "ballots": [
+            {
+              "order": [
+                "result",
+                "method",
+                "action"
+              ],
+              "index": 0
+            },
+            {
+              "order": [
+                "method",
+                "action",
+                "result"
+              ],
+              "index": 0
+            },
+            {
+              "order": [
+                "action",
+                "result",
+                "method"
+              ],
+              "index": 0
+            },
+            {
+              "order": [
+                "result",
+                "action",
+                "method"
+              ],
+              "index": 0
+            },
+            {
+              "order": [
+                "method",
+                "result",
+                "action"
+              ],
+              "index": 0
+            }
+          ],
+          "winner": null,
+          "action": "review",
+          "calls": 7,
+          "stop": "impossible"
+        },
+        {
+          "id": "vue-result",
+          "ballots": [
+            {
+              "order": [
+                "result",
+                "method",
+                "action"
+              ],
+              "index": 0
+            },
+            {
+              "order": [
+                "method",
+                "action",
+                "result"
+              ],
+              "index": 0
+            },
+            {
+              "order": [
+                "action",
+                "result",
+                "method"
+              ],
+              "index": 0
+            },
+            {
+              "order": [
+                "result",
+                "action",
+                "method"
+              ],
+              "index": 0
+            },
+            {
+              "order": [
+                "method",
+                "result",
+                "action"
+              ],
+              "index": 0
+            }
+          ],
+          "winner": null,
+          "action": "review",
+          "calls": 7,
+          "stop": "impossible"
+        },
+        {
+          "id": "rag-method",
+          "ballots": [
+            {
+              "order": [
+                "result",
+                "method",
+                "action"
+              ],
+              "index": 0
+            },
+            {
+              "order": [
+                "method",
+                "action",
+                "result"
+              ],
+              "index": 0
+            },
+            {
+              "order": [
+                "action",
+                "result",
+                "method"
+              ],
+              "index": 0
+            },
+            {
+              "order": [
+                "result",
+                "action",
+                "method"
+              ],
+              "index": 0
+            },
+            {
+              "order": [
+                "method",
+                "result",
+                "action"
+              ],
+              "index": 0
+            }
+          ],
+          "winner": null,
+          "action": "review",
+          "calls": 7,
+          "stop": "impossible"
+        },
+        {
+          "id": "history",
+          "ballots": [
+            {
+              "order": [
+                "result",
+                "method",
+                "action"
+              ],
+              "index": 0
+            },
+            {
+              "order": [
+                "method",
+                "action",
+                "result"
+              ],
+              "index": 0
+            },
+            {
+              "order": [
+                "action",
+                "result",
+                "method"
+              ],
+              "index": 0
+            },
+            {
+              "order": [
+                "result",
+                "action",
+                "method"
+              ],
+              "index": 0
+            },
+            {
+              "order": [
+                "method",
+                "result",
+                "action"
+              ],
+              "index": 0
+            }
+          ],
+          "winner": null,
+          "action": "review",
+          "calls": 7,
+          "stop": "impossible"
+        },
+        {
+          "id": "review-only",
+          "ballots": [
+            {
+              "order": [
+                "action",
+                "skip"
+              ],
+              "index": 0
+            },
+            {
+              "order": [
+                "skip",
+                "action"
+              ],
+              "index": 0
+            }
+          ],
+          "winner": null,
+          "action": "review",
+          "calls": 2,
+          "stop": "complete"
+        },
+        {
+          "id": "typescript",
+          "ballots": [
+            {
+              "order": [
+                "action",
+                "skip"
+              ],
+              "index": 0
+            },
+            {
+              "order": [
+                "skip",
+                "action"
+              ],
+              "index": 0
+            }
+          ],
+          "winner": null,
+          "action": "review",
+          "calls": 4,
+          "stop": "complete"
+        },
+        {
+          "id": "learning",
+          "ballots": [
+            {
+              "order": [
+                "action",
+                "skip"
+              ],
+              "index": 0
+            },
+            {
+              "order": [
+                "skip",
+                "action"
+              ],
+              "index": 0
+            }
+          ],
+          "winner": null,
+          "action": "review",
+          "calls": 4,
+          "stop": "complete"
+        },
+        {
+          "id": "missing",
+          "ballots": [
+            {
+              "order": [
+                "action",
+                "skip"
+              ],
+              "index": 0
+            },
+            {
+              "order": [
+                "skip",
+                "action"
+              ],
+              "index": 0
+            }
+          ],
+          "winner": null,
+          "action": "review",
+          "calls": 2,
+          "stop": "complete"
+        },
+        {
+          "id": "history-task",
+          "ballots": [
+            {
+              "order": [
+                "result",
+                "method",
+                "action"
+              ],
+              "index": 0
+            },
+            {
+              "order": [
+                "method",
+                "action",
+                "result"
+              ],
+              "index": 0
+            },
+            {
+              "order": [
+                "action",
+                "result",
+                "method"
+              ],
+              "index": 0
+            },
+            {
+              "order": [
+                "result",
+                "action",
+                "method"
+              ],
+              "index": 0
+            },
+            {
+              "order": [
+                "method",
+                "result",
+                "action"
+              ],
+              "index": 0
+            }
+          ],
+          "winner": null,
+          "action": "review",
+          "calls": 7,
+          "stop": "impossible"
+        },
+        {
+          "id": "negative",
+          "ballots": [],
+          "winner": null,
+          "action": "skip",
+          "calls": 0
+        },
+        {
+          "id": "conflict",
+          "ballots": [],
+          "winner": null,
+          "action": "verify",
+          "calls": 0
+        },
+        {
+          "id": "wrong-task",
+          "ballots": [],
+          "winner": null,
+          "action": "skip",
+          "calls": 0
+        },
+        {
+          "id": "no-evidence",
+          "ballots": [],
+          "winner": null,
+          "action": "skip",
+          "calls": 0
+        }
+      ]
+    }
+  }
+}

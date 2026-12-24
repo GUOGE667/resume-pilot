@@ -5,6 +5,9 @@ import { Check, ChevronDown, Download, FileText, FlaskConical, Play } from "luci
 import qwen from "@/evals/agent-results.json";
 import smol from "@/evals/smol-results.json";
 import snapshot from "@/evals/vote-results.json";
+import adaptiveData from "@/evals/adaptive-results.json";
+import { compareStrategies } from "@/lib/adaptive-comparison";
+import { Savings, Walkthrough } from "./adaptive";
 import { actions, type Action } from "@/lib/local-agent";
 import { replayDecisions, type Trace } from "@/lib/decision-evaluation";
 import { tally } from "@/lib/order-vote";
@@ -20,16 +23,21 @@ const models = (["qwen","smol"] as const).map(key=>{
   return {rows,cases,stats:summarizeVotes(rows,cases),name:key==="qwen"?"Qwen2.5":"SmolLM2",key};
 });
 const [qwenData,smolData] = models;
+const adaptiveModels = models.map(({key,name,rows,cases:full})=>{
+  const cases = adaptiveData.models[key].cases as VoteCase[];
+  return {key,name,rows,full,cases,stats:compareStrategies(rows,full,cases)};
+});
 const {rows,stats} = qwenData;
 const initial = rows.find(r=>qwenData.cases.find(c=>c.id===r.scenario.id)?.winner &&
   smolData.cases.find(c=>c.id===r.scenario.id)?.action==="review") ?? rows[0];
 const short:Record<Action,string> = {action:"个人行动",method:"技术方法",result:"验证结果",skip:"停止追问",verify:"核对原文"};
 
-function download() {
-  const url = URL.createObjectURL(new Blob([JSON.stringify(snapshot,null,2)],{type:"application/json"}));
+function download(adaptive:boolean) {
+  const data = adaptive ? {full:snapshot,adaptive:adaptiveData} : snapshot;
+  const url = URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:"application/json"}));
   const link = document.createElement("a");
   link.href = url;
-  link.download = "resumepilot-vote-results.json";
+  link.download = adaptive?"resumepilot-adaptive-comparison.json":"resumepilot-vote-results.json";
   link.click();
   setTimeout(()=>URL.revokeObjectURL(url),1000);
 }
@@ -115,18 +123,26 @@ export default function VoteDashboard() {
   const [selected,setSelected] = useState(initial);
   const [status,setStatus] = useState("");
   const [running,setRunning] = useState(false);
+  const [adaptive,setAdaptive] = useState(false);
   const s = selected.scenario;
   useEffect(()=>{
     const frame = requestAnimationFrame(()=>{
-      const id = new URLSearchParams(location.search).get("case");
+      const params = new URLSearchParams(location.search);
+      const adaptiveMode = params.get("mode")==="adaptive";
+      const id = params.get("case") ?? (adaptiveMode?"history":initial.scenario.id);
+      setAdaptive(adaptiveMode);
       setSelected(rows.find(r=>r.scenario.id===id) ?? initial);
       setReady(true);
     });
     return ()=>cancelAnimationFrame(frame);
   },[]);
-  const select = (id:string)=>{
+  const select = (id:string,mode=adaptive)=>{
+    if (mode!==adaptive) setStatus("");
+    setAdaptive(mode);
     setSelected(rows.find(r=>r.scenario.id===id)!);
     const url = new URL(location.href);
+    if (mode) url.searchParams.set("mode","adaptive");
+    else url.searchParams.delete("mode");
     url.searchParams.set("case",id);
     history.replaceState(history.state,"",url);
   };
@@ -137,9 +153,14 @@ export default function VoteDashboard() {
       let n = 0;
       for (const model of models) {
         await replayDecisions(model.rows);
-        n+=await replayVotes(model.rows,model.cases);
+        const count = await replayVotes(model.rows,model.cases);
+        if (adaptive) {
+          const next = adaptiveModels.find(m=>m.key===model.key)!;
+          n+=await replayVotes(model.rows,next.cases,"adaptive");
+          if (compareStrategies(model.rows,model.cases,next.cases).changed) throw new Error("投票结论不同");
+        } else n+=count;
       }
-      setStatus(n+" 条轨迹一致。已按保存的选择重跑工具和规则，未重新推理。");
+      setStatus(n+(adaptive?" 条自适应轨迹一致。":" 条轨迹一致。")+"已按保存的选择重跑工具和规则，未重新推理。");
     } catch (e) {
       setStatus("校验未通过 · "+(e instanceof Error?e.message:"请检查快照"));
     } finally {setRunning(false);}
@@ -156,15 +177,21 @@ export default function VoteDashboard() {
           <div>
             <div className="ev-eyebrow"><FlaskConical size={16}/>离线实验 <span>/</span> 虚构样本</div>
             <h1>多顺序投票实验</h1>
-            <p>试遍最后一轮的选项顺序，只有同一动作获得过半票才继续。</p>
+            <p>{adaptive?"通过门槛不变。剩余票数无法改变结论时，提前停止推理。":"试遍最后一轮的选项顺序，只有同一动作获得过半票才继续。"}</p>
           </div>
           <div className="ev-actions">
-            <button onClick={download}><Download size={16}/>导出实验</button>
+            <button onClick={()=>download(adaptive)}><Download size={16}/>导出实验</button>
             <button className="ev-primary" disabled={running} onClick={replay}><Play size={16}/>回放校验</button>
           </div>
         </section>
         <div role="status" className="ev-status">{status}</div>
-        <Summary/>
+        <div className="ev-controls">
+          <div role="group" aria-label="投票模式" className="ev-tabs">
+            <button disabled={running} aria-pressed={!adaptive} onClick={()=>select(s.id,false)}>完整投票</button>
+            <button disabled={running} aria-pressed={adaptive} onClick={()=>select(s.id,true)}>自适应投票</button>
+          </div>
+        </div>
+        {adaptive?<Savings models={adaptiveModels}/>:<Summary/>}
         <section aria-label="逐题票数" className="ev-panel vt-case" id="cases">
           <div className="vt-title">
             <h2>逐题票数</h2>
@@ -182,15 +209,16 @@ export default function VoteDashboard() {
             <dt>预设动作</dt><dd><b>{actions[s.expected]}</b> · {s.reason}</dd>
           </dl>
           {s.id==="sql-verify" && <p className="vt-warning">本例只检查了逗号前的分句，漏掉了 10 分钟。动作符合预设，仍需复核证据。</p>}
-          <div className="ev-grid">
+          {adaptive?<Walkthrough models={adaptiveModels} id={s.id} key={s.id}/>:<div className="ev-grid">
             {models.map(m=><Ballots key={m.key+s.id} model={m} id={s.id}/>)}
-          </div>
+          </div>}
           <p>每列对应一次投票。票数只说明同一模型对排序变化的反应，无法表示答案正确的概率。</p>
         </section>
       </fieldset>
       <details className="ev-info">
         <summary>实验方法和编辑器用法</summary>
         <p>两款模型分别投票。每题只执行一次工具流程，固定最后一轮的上下文。二选一要 2 票，三选一要至少 4 票。过半后仍核对已发现的缺口。没有过半时不自动输出追问，人工确认的案例单独计数。</p>
+        <p>自适应模式先让每个动作在每个位置出现一次。三选一时，已有 4 票或最高票数加余票仍不足 4 票时停止。二选一仍投满两票。编辑器中勾选「多顺序投票」后，可开启「自适应提前停止」。</p>
         <p>本次比较沿用 {stats.total} 个虚构案例和预设动作。看板回放只使用快照，不会读取简历或下载模型。在简历编辑器的「岗位匹配」中展开「本地模型追问」，可手动开启多顺序投票。编辑器使用 Qwen，首次需下载模型。</p>
         <a href={report} target="_blank" rel="noopener noreferrer">查看实验记录与复现命令</a>
       </details>

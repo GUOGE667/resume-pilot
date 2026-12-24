@@ -12,6 +12,8 @@ ResumePilot 帮助学生整理个人经历，对照目标岗位修改简历，�
 
 ### 追问选项顺序会影响结果吗
 
+在[自适应投票回放](https://resumepilot-ai-career.guolinghao6.chatgpt.site/eval/vote?mode=adaptive&case=history-task)中，点击「上一步」和「下一步」，观察第 5 票为什么能决定是否需要本人确认。两款本地模型合计从 152 次推理降到 142 次。每款模型各测 12 个需要推理的案例，24 个结论和完整投票均一致。这组测量只比较推理次数。[方法、条件与限制](docs/VOTING.md#自适应提前停止)。
+
 在[多顺序投票实验](https://resumepilot-ai-career.guolinghao6.chatgpt.site/eval/vote)逐票查看 16 个虚构案例。12 个需要模型的案例中，Qwen 自动处理 7 个，其余 5 个留给本人选择。SmolLM2 全部转人工。每款模型的推理次数从 32 增至 76。编辑器将投票作为可选功能，默认维持单次模式。详见[投票规则和复现步骤](docs/VOTING.md)。
 
 ### 小模型能否替代当前模型

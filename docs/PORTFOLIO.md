@@ -122,6 +122,8 @@ npm run eval:vectors
 
 在[投票看板](https://resumepilot-ai-career.guolinghao6.chatgpt.site/eval/vote?case=react-result)展开两个模型的「逐票查看选项顺序」。同样的三个动作，每个动作在首位出现两次。如果模型总选首项，三项会各得两票。在编辑器的「本地模型追问」中勾选「多顺序投票」，没有过半时可手动选题或跳过。Qwen 在 12 题中转人工 5 题，SmolLM2 全部转人工。面试时可以用[实验报告](VOTING.md)解释为什么要同时看误选、覆盖率和推理次数。
 
+如果面试官问如何减少冗余推理，打开[自适应投票](https://resumepilot-ai-career.guolinghao6.chatgpt.site/eval/vote?mode=adaptive&case=history-task)。在第 4 步，最高票数为 2，剩余两票仍可能使某项达到 4 票。走到第 5 步时，两款模型都只剩一票且最高仍为 2，可以确定需要本人确认。另一个[旧版实践案例](https://resumepilot-ai-career.guolinghao6.chatgpt.site/eval/vote?mode=adaptive&case=history)演示达到过半门槛后，为什么还要检查证据缺口。实验中 Qwen 的完整流程少了 2 次推理，SmolLM2 少了 8 次，人工确认数量不变。
+
 在仓库根目录运行以下命令。首次准备通过 Windows PowerShell 或 curl 下载文件，之后 Node 评测使用本机权重。
 
 ```sh

@@ -1,7 +1,7 @@
 import { evidenceLabels, type JobRequirement } from "./job-match.ts";
 import { checkResumeContent } from "./resume-feedback.ts";
 import type { LibraryResult } from "./experience-library.ts";
-import { collectVotes, type Vote } from "./order-vote.ts";
+import { collectAdaptiveVotes, collectVotes, type Vote } from "./order-vote.ts";
 
 export type Action = "action" | "method" | "result" | "verify" | "skip";
 export type AgentStep = { tool: string; observation: string; ms?:number; kind?: "choice"|"tool"|"auto" };
@@ -28,7 +28,7 @@ export const actions = {
 // Tool arguments come from this closure, never from model-generated text.
 export async function runLocalAgent(item: JobRequirement, choose: Choose, signal: AbortSignal,
   report: (steps: AgentStep[]) => void = () => {}, library?: LibraryResult | null,
-  mode:"single"|"vote"="single"): Promise<AgentResult> {
+  mode:"single"|"vote"|"adaptive"="single"): Promise<AgentResult> {
   const steps: AgentStep[] = [];
   const record = (tool: string, observation: string, timing?:Pick<AgentStep,"ms"|"kind">) => {
     steps.push({tool,observation,...timing});
@@ -110,9 +110,13 @@ export async function runLocalAgent(item: JobRequirement, choose: Choose, signal
   // Freeze the prompt before collecting ballots. Earlier votes must never become observations.
   const task = prefix + observations() + " 选择下一步。优先追问缺少的信息，不能假设有实践。";
   let proposal:Action;
-  if (mode==="vote") {
-    vote = await collectVotes(allowed,(order,n,total)=>ask("追问投票 "+n+"/"+total,task,order.map(a=>actions[a])),signal);
+  if (mode!=="single") {
+    const collect = mode==="adaptive" ? collectAdaptiveVotes : collectVotes;
+    vote = await collect(allowed,(order,n,total)=>ask("追问投票 "+n+"/"+total,task,order.map(a=>actions[a])),signal);
     signal.throwIfAborted();
+    if (vote.stop && vote.stop!=="complete") {
+      record("提前停止",vote.stop==="majority" ? "已达到完整投票的过半门槛" : "余票不足以使任一动作过半");
+    }
     if (!vote.winner) {
       record("结束","没有动作获得过半票，等待本人选择");
       return {action:"review",question:"",steps,vote,options:allowed.map(action=>({action,question:questionFor(action)}))};

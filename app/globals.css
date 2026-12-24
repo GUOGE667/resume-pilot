@@ -314,6 +314,9 @@ button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visib
 .vote-setting label { display: inline-flex; gap: 9px; align-items: center; min-height: 34px; color: #193e30; font-weight: 650; font-size: 1rem; cursor: pointer; }
 .vote-setting input[type=checkbox] { width: 18px; height: 18px; accent-color: #235742; cursor: pointer; }
 .vote-setting input:disabled { cursor: default; }
+.vote-adaptive { margin-top: 10px; padding-left: 12px; border-left: 3px solid #b9cdc1; }
+.vote-adaptive p, .vote-summary .vote-stop { color: #405e51; font-size: .9rem; line-height: 1.65; }
+.vote-summary .vote-stop { margin-top: 4px; }
 .vote-summary { background: #fffefa; padding: 12px; border: 1px solid #b9cdc1; font-variant-numeric: tabular-nums; }
 .vote-summary dl { margin: 6px 0; }
 .vote-summary dl div { display: flex; justify-content: space-between; gap: 10px; padding: 4px 0; }

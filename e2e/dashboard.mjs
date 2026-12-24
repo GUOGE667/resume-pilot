@@ -223,6 +223,49 @@ try {
   assert(!await overflow(),"vote deep link width 320");
   assert.deepEqual(await page.evaluate(()=>window.reads),[]);
   assert.deepEqual(await page.evaluate(()=>Object.keys(localStorage).filter(k=>k.startsWith("resumepilot"))),[]);
+  await button("自适应投票").click();
+  await expect(page).toHaveURL(/[?&]mode=adaptive(?:[&#]|$)/);
+  const costs = page.getByRole("region",{name:"推理次数对比"});
+  for (const label of ["Qwen2.5","SmolLM2","142"]) await expect(costs).toContainText(label);
+  await voteCase.selectOption("history-task");
+  await expect(page).toHaveURL(/[?&]case=history-task(?:[&#]|$)/);
+  await expect(page).toHaveURL(/[?&]mode=adaptive(?:[&#]|$)/);
+  await expect(votes).toContainText("已不可能过半");
+  await expect(votes).toContainText("第 5 步");
+  await button("上一步").click();
+  await expect(votes).toContainText("第 4 步");
+  assert(!await overflow(),"adaptive voting step width 320");
+  await button("下一步").click();
+  await expect(votes).toContainText("第 5 步");
+  await expect(votes).toContainText("已不可能过半");
+  for (const width of [1440,390,320]) {
+    await page.setViewportSize({width,height:width===1440?1100:850});
+    assert(!await overflow(),"adaptive voting dashboard width "+width);
+    if(width===1440) await page.screenshot({path:"outputs/adaptive.png",fullPage:true});
+    if(width===390) await page.screenshot({path:"outputs/adaptive-mobile.png",fullPage:true});
+  }
+  await button("回放校验").click();
+  await expect(page.getByRole("status")).toContainText("32 条自适应轨迹一致",{timeout:30000});
+  const adaptiveDownload = page.waitForEvent("download");
+  await button("导出实验").click();
+  assert.deepEqual(JSON.parse(readFileSync(await (await adaptiveDownload).path(),"utf8")),{
+    full:snapshot("vote-results"),adaptive:snapshot("adaptive-results"),
+  });
+  assert.deepEqual(await page.evaluate(()=>window.reads),[]);
+  assert.deepEqual(await page.evaluate(()=>Object.keys(localStorage).filter(k=>k.startsWith("resumepilot"))),[]);
+  await page.goto(base+"/eval/vote?mode=adaptive&case=history");
+  await page.locator('[data-ready="true"]').waitFor();
+  await expect(voteCase).toHaveValue("history");
+  await expect(votes).toContainText("已达到过半门槛");
+  assert(!await overflow(),"adaptive deep link width 320");
+  await button("完整投票").click();
+  await expect(page).not.toHaveURL(/[?&]mode=adaptive(?:[&#]|$)/);
+  await expect(voteCase).toHaveValue("history");
+  await expect(qwenVote).toContainText("共 6 票");
+  await expect(qwenVote).toContainText("已按原规则调整");
+  await expect(costs).not.toBeVisible();
+  assert.deepEqual(await page.evaluate(()=>window.reads),[]);
+  assert.deepEqual(await page.evaluate(()=>Object.keys(localStorage).filter(k=>k.startsWith("resumepilot"))),[]);
   await page.goto(base+"/eval");
   await page.locator('[data-ready="true"]').waitFor();
   await page.getByRole("link",{name:"简历编辑器",exact:true}).click();
@@ -235,7 +278,7 @@ try {
   }
   assert.deepEqual(errors,[]);
   assert.deepEqual(blocked,[]);
-  console.log("PASS · retrieval, decision, model comparison and voting dashboards, ranking, filters, deep links, replay, export, responsive layout, no resume reads or remote calls");
+  console.log("PASS · retrieval, decision, model comparison, full and adaptive voting dashboards, ranking, filters, deep links, replay, export, responsive layout, no resume reads or remote calls");
 } catch (error) {
   console.error((await page.locator("body").innerText()).slice(0,380),errors.slice(0,2));
   throw error;

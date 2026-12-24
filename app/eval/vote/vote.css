@@ -1,4 +1,37 @@
 .vt fieldset { padding: 0; border: 0; margin: 0; }
+.av-summary { display: grid; grid-template-columns: 1fr 2.7fr; gap: 20px 32px; }
+.av-summary p, .av-replay p { font-size: .9rem; }
+.av-total { color: var(--muted); margin: 4px 0; }
+.av-total strong { font: 650 2.7rem/1.4 Georgia,serif; color: var(--green); }
+.av-charts { display: grid; grid-template-columns: 1fr 1fr; gap: 26px; }
+.av-charts article { border-left: 1px solid var(--line); padding-left: 25px; }
+.av-charts article > p { margin-top: 14px; }
+.av-bar { display: grid; grid-template-columns: 48px 1fr 24px; gap: 8px; align-items: center; font-size: .9rem; margin-top: 12px; }
+.av-bar > div { height: 12px; border-radius: 3px; background: #e6ebe3; }
+.av-bar i { display: block; height: 100%; border-radius: inherit; background: #688096; }
+.av-bar + .av-bar i { background: var(--green); }
+.av-verdict { grid-column: 1 / -1; padding-top: 14px; border-top: 1px solid var(--line); }
+.av-replay, .av-replay > div { display: flex; gap: 12px; align-items: center; justify-content: space-between; flex-wrap: wrap; }
+.av-replay { padding: 16px 0; margin: 0 0 6px; border-top: 1px solid var(--line); }
+.av-replay strong { font-weight: 600; font-size: .95rem; }
+.vt .av-explanation { margin-top: 14px; color: var(--green); }
+.vt-count [data-open=true] { background: transparent; border: 1px dashed #899b8e; }
+@media (max-width:960px) {
+  .av-summary { grid-template-columns: 1fr; }
+  .av-charts article { border: 0; padding: 0; }
+}
+@media (max-width:580px) {
+  .av-charts { grid-template-columns: 1fr; gap: 16px; }
+  .av-charts article { border-top: 1px solid var(--line); padding-top: 12px; }
+  .av-replay > div { width: 100%; gap: 4px; }
+  .vt .av-replay button { padding: 5px 7px; font-size: .875rem; }
+  .av-replay strong { font-size: .875rem; }
+  .vt .ev-tabs { width: 100%; }
+  .vt .ev-tabs button { flex: 1; }
+}
+@media (max-width:360px) {
+  .vt .av-replay button { padding-inline: 4px; }
+}
 .vt [data-outcome=correct] { background: #246852; }
 .vt [data-outcome=error] { background: #b44c3e; }
 .vt [data-outcome=review] { background: repeating-linear-gradient(135deg,#e6c882 0 4px,#f5e2b6 4px 8px); }
