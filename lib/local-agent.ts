@@ -1,13 +1,16 @@
 import { evidenceLabels, type JobRequirement } from "./job-match.ts";
 import { checkResumeContent } from "./resume-feedback.ts";
 import type { LibraryResult } from "./experience-library.ts";
+import { collectVotes, type Vote } from "./order-vote.ts";
 
 export type Action = "action" | "method" | "result" | "verify" | "skip";
 export type AgentStep = { tool: string; observation: string; ms?:number; kind?: "choice"|"tool"|"auto" };
 export type ModelTrace = { state:"运行中"|"已完成"|"已取消"|"超时"|"失败"; steps:AgentStep[]; ms:number };
 export type Decision = { task: string; choices: string[] };
 export type Choose = (decision: Decision) => Promise<number>;
-export type AgentResult = { question: string; steps: AgentStep[]; action: Action };
+export type AgentResult = { question: string; steps: AgentStep[]; vote?:Vote } & (
+  {action:Action} | {action:"review"; options:{action:Action;question:string}[]}
+);
 
 const prompts = {
   action: "你亲自做了哪一步？请描述一项具体操作和对应的交付物。",
@@ -24,7 +27,8 @@ export const actions = {
 // The model receives only the current skill, grade and bounded observations.
 // Tool arguments come from this closure, never from model-generated text.
 export async function runLocalAgent(item: JobRequirement, choose: Choose, signal: AbortSignal,
-  report: (steps: AgentStep[]) => void = () => {}, library?: LibraryResult | null): Promise<AgentResult> {
+  report: (steps: AgentStep[]) => void = () => {}, library?: LibraryResult | null,
+  mode:"single"|"vote"="single"): Promise<AgentResult> {
   const steps: AgentStep[] = [];
   const record = (tool: string, observation: string, timing?:Pick<AgentStep,"ms"|"kind">) => {
     steps.push({tool,observation,...timing});
@@ -46,11 +50,15 @@ export async function runLocalAgent(item: JobRequirement, choose: Choose, signal
   const previous = current ? undefined :
     library?.facts.find(hit=>!hit.current && hit.kind !== "review" && hit.level==="practice");
   const advice = library?.advice[0];
-  const finish = (action: Action): AgentResult => {
-    record("结束", actions[action]);
+  const questionFor = (action:Action)=>{
     const cite = previous && !["skip","verify"].includes(action)
       ? "请先核对「" + previous.source + "」中的经历是否适用于当前岗位。" : "";
-    return {action, question:item.label + " · " + cite + prompts[action], steps};
+    return item.label + " · " + cite + prompts[action];
+  };
+  let vote: Vote | undefined;
+  const finish = (action: Action): AgentResult => {
+    record("结束", actions[action]);
+    return {action, question:questionFor(action), steps,...(vote ? {vote} : {})};
   };
   record("检索依据", item.label + " · " + evidenceLabels[item.level]);
   if (item.level === "negative") return finish("skip");
@@ -99,9 +107,21 @@ export async function runLocalAgent(item: JobRequirement, choose: Choose, signal
     tools.delete(tool);
   }
   const allowed: Action[] = item.level === "practice" || previous ? ["result","method","action"] : ["action","skip"];
-  const decision = await ask("选择追问",prefix + observations() + " 选择下一步。优先追问缺少的信息，不能假设有实践。",
-    allowed.map(a=>actions[a]));
-  const proposal = allowed[decision];
+  // Freeze the prompt before collecting ballots. Earlier votes must never become observations.
+  const task = prefix + observations() + " 选择下一步。优先追问缺少的信息，不能假设有实践。";
+  let proposal:Action;
+  if (mode==="vote") {
+    vote = await collectVotes(allowed,(order,n,total)=>ask("追问投票 "+n+"/"+total,task,order.map(a=>actions[a])),signal);
+    signal.throwIfAborted();
+    if (!vote.winner) {
+      record("结束","没有动作获得过半票，等待本人选择");
+      return {action:"review",question:"",steps,vote,options:allowed.map(action=>({action,question:questionFor(action)}))};
+    }
+    proposal = vote.winner;
+    record("过半票",actions[proposal]);
+  } else {
+    proposal = allowed[await ask("选择追问",task,allowed.map(a=>actions[a]))];
+  }
   if (gaps.size && !gaps.has(proposal)) {
     record("核对模型选择", actions[proposal] + "与已发现的缺口不符，优先补缺");
     return finish([...gaps][0]);

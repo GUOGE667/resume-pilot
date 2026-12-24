@@ -14,7 +14,7 @@ export type Trace = {
   question: string;
 };
 
-export async function evaluateScenario(scenario: Scenario, choose: Choose): Promise<Trace> {
+export function scenarioInput(scenario:Scenario) {
   const { jd, section, excerpt, history, review, id } = scenario;
   const items = analyzeJobRequirements(jd,[{ section, excerpt }]);
   const item = items[0];
@@ -29,6 +29,12 @@ export async function evaluateScenario(scenario: Scenario, choose: Choose): Prom
   if (history) entries.push({kind:"project", source:"旧版 · 课程平台", text:history, current:false, saved, versionId:"old"});
   if (review) entries.push({kind:"review", source:"EchoHire · 复盘", text:review, current:false, sameRole:true, saved});
   const library = retrieveLibrary(entries,item);
+  return {item,library};
+}
+
+export async function evaluateScenario(scenario: Scenario, choose: Choose): Promise<Trace> {
+  const {item,library} = scenarioInput(scenario);
+  const {id} = scenario;
   const decisions: Trace["decisions"] = [];
   const result = await runLocalAgent(item, async decision=>{
     const index = await choose(decision);
@@ -37,7 +43,7 @@ export async function evaluateScenario(scenario: Scenario, choose: Choose): Prom
   },new AbortController().signal,undefined,library);
   const final = decisions.at(-1);
   const proposal = final ? (Object.keys(actions) as Action[]).find(a=>actions[a] === final.choices[final.index]) : null;
-  if (proposal === undefined || decisions.length > 3 || Boolean(scenario.direct) !== (proposal === null))
+  if (result.action==="review" || proposal === undefined || decisions.length > 3 || Boolean(scenario.direct) !== (proposal === null))
     throw new Error(id + " 决策路径异常");
   const steps = result.steps.map(({tool,observation,kind})=>kind ? {tool,observation,kind} : {tool,observation});
   return {scenario,skill:item.label,evidence:item.evidence?.excerpt ?? null,

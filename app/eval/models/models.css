@@ -44,6 +44,7 @@
 .mc-order th, .mc-order td { border-bottom: 1px solid var(--line); padding: 10px 4px; }
 .mc-order th { font-weight: 600; }
 @media (max-width: 580px) {
+  .mc .ev-head .mc-retrieval { display: none; }
   .mc .ev-select { width: 100%; }
   .mc .ev-select select { font-size: .94rem; }
   .mc-axis { gap: 8px; }

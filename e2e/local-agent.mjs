@@ -55,6 +55,8 @@ try {
   await coach.getByRole("combobox").first().selectOption("TypeScript");
   const panel=coach.locator(".local-agent");
   await panel.locator("summary").click();
+  const vote = panel.getByRole("checkbox",{name:"多顺序投票"});
+  await expect(vote).not.toBeChecked();
   assert.equal(requests.length,0);
   const snapshot=()=>page.evaluate(()=>localStorage.getItem("resumepilot-versions"));
   const before=await snapshot();
@@ -89,6 +91,54 @@ try {
   assert.equal(before,await snapshot());
   assert.deepEqual(forbidden,[]);
   await panel.screenshot({path:"outputs/agent.png"});
+
+  // Run all six final permutations with the real local WASM model and the same historical evidence.
+  await vote.check();
+  await expect(inspector).toContainText("本地模型 · 未运行");
+  await expect(panel).not.toContainText("主简历 · 项目 1");
+  await panel.getByText("加载并运行本地模型").click();
+  await expect(vote).toBeDisabled();
+  await expect(panel.getByRole("status")).toContainText("已完成",{timeout:245000});
+  await expect(vote).toBeEnabled();
+  await expect(panel.locator(".vote-summary")).toContainText("共 6 票");
+  await expect(inspector).toContainText("追问投票 6/6");
+  await expect(inspector).toContainText(/已完成 [78] 次模型选择，执行 [12] 次检查/);
+  const manual = panel.getByRole("group",{name:"手动选择追问"});
+  if (await manual.isVisible()) {
+    await expect(panel).toContainText("待本人选择");
+    await expect(panel).not.toContainText("主简历 · 项目 1");
+  } else {
+    await expect(panel).toContainText("主简历 · 项目 1");
+    await expect(panel.locator(".vote-summary")).toContainText("已过半");
+  }
+  console.log("Real Qwen WASM vote",await panel.locator(".vote-summary").innerText());
+  await panel.screenshot({path:"outputs/agent-vote.png"});
+  assert.equal(before,await snapshot());
+
+  // Separate scripted worker forces 2/2/2, independent of how the installed model votes.
+  await page.context().route(base+"/qwen-worker.mjs",route=>route.fulfill({
+    contentType:"application/javascript",body:"self.onmessage = () => self.postMessage({status:'done',index:0});",
+  }));
+  await panel.getByText("重新运行").click();
+  await expect(panel).toContainText("待本人选择");
+  await expect(panel.locator(".vote-summary dd")).toHaveText(["2 票","2 票","2 票"]);
+  await expect(panel).not.toContainText("主简历 · 项目 1");
+  await page.setViewportSize({width:320,height:840});
+  assert(await panel.evaluate(el=>el.scrollWidth<=el.clientWidth+1),"vote panel overflow at 320px");
+  await manual.getByRole("button",{name:"追问结果与验证方式"}).click();
+  await expect(panel).toContainText("你怎样验证结果");
+  await expect(panel).toContainText("主简历 · 项目 1");
+  await manual.getByRole("button",{name:"跳过本轮"}).click();
+  await expect(panel).toContainText("已跳过本轮");
+  await expect(panel).not.toContainText("你怎样验证结果");
+  await vote.uncheck();
+  await expect(manual).toHaveCount(0);
+  await expect(panel.locator(".vote-summary")).toHaveCount(0);
+  await expect(inspector).toContainText("本地模型 · 未运行");
+  await page.setViewportSize({width:1440,height:1400});
+  assert.equal(before,await snapshot());
+  assert.deepEqual(forbidden,[]);
+  console.log("PASS · scripted tie, manual choice, skip and mode reset");
   await coach.getByRole("combobox").first().selectOption("React");
   await inspector.locator("summary").click();
   await expect(inspector).toContainText("本地模型 · 未运行");

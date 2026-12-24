@@ -309,6 +309,17 @@ button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visib
 .local-agent summary span { margin-left: 6px; font-size: .875rem; font-weight: 400; }
 .local-agent[open] > :not(summary):not(:empty) { margin-top: 12px; }
 .local-agent strong { display: block; font-size: 1rem; color: #193e30; }
+.local-agent { min-width: 0; overflow-wrap: anywhere; }
+.local-agent .coach-actions button { max-width: 100%; height: auto; min-height: 38px; white-space: normal; }
+.vote-setting label { display: inline-flex; gap: 9px; align-items: center; min-height: 34px; color: #193e30; font-weight: 650; font-size: 1rem; cursor: pointer; }
+.vote-setting input[type=checkbox] { width: 18px; height: 18px; accent-color: #235742; cursor: pointer; }
+.vote-setting input:disabled { cursor: default; }
+.vote-summary { background: #fffefa; padding: 12px; border: 1px solid #b9cdc1; font-variant-numeric: tabular-nums; }
+.vote-summary dl { margin: 6px 0; }
+.vote-summary dl div { display: flex; justify-content: space-between; gap: 10px; padding: 4px 0; }
+.vote-summary dd { margin: 0; white-space: nowrap; font-weight: 650; color: #193e30; }
+.vote-review .coach-actions { margin-top: 8px; }
+.vote-review button[aria-pressed=true] { color: white; border-color: #235742; background: #235742; }
 .coach .agent-inspector { min-width: 0; background: #fffefa; border: 1px solid #b9cdc1; color: #324b40; font-variant-numeric: tabular-nums; }
 .agent-inspector summary { display: flex; align-items: center; gap: 8px; padding: 12px; color: #21503e; flex-wrap: wrap; }
 .agent-inspector summary::-webkit-details-marker { display: none; }

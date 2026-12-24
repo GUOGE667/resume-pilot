@@ -176,6 +176,53 @@ try {
   assert(!await overflow(),"model comparison deep link width 320");
   assert.deepEqual(await page.evaluate(()=>window.reads),[]);
   assert.deepEqual(await page.evaluate(()=>Object.keys(localStorage).filter(k=>k.startsWith("resumepilot"))),[]);
+  await page.setViewportSize({width:1440,height:1100});
+  await page.getByRole("link",{name:"投票实验",exact:true}).click();
+  await expect(page).toHaveURL(base+"/eval/vote");
+  await page.locator('[data-ready="true"]').waitFor();
+  await expect(page.getByRole("heading",{name:"多顺序投票实验",exact:true})).toBeVisible();
+  const results = page.getByRole("region",{name:"投票结果"});
+  for (const label of ["Qwen2.5","SmolLM2","人工确认"]) {
+    await expect(results).toContainText(label);
+  }
+  for (const width of [1440,390,320]) {
+    await page.setViewportSize({width,height:width===1440?1100:850});
+    assert(!await overflow(),"vote dashboard width "+width);
+    if(width===1440) await page.screenshot({path:"outputs/vote.png",fullPage:true});
+    if(width===390) await page.screenshot({path:"outputs/vote-mobile.png",fullPage:true});
+  }
+  await button("回放校验").click();
+  await expect(page.getByRole("status")).toContainText("32 条轨迹一致",{timeout:30000});
+  const voteDownload = page.waitForEvent("download");
+  await button("导出实验").click();
+  assert.deepEqual(JSON.parse(readFileSync(await (await voteDownload).path(),"utf8")),snapshot("vote-results"));
+  const voteCase = page.getByRole("combobox",{name:"投票案例"});
+  const votes = page.getByRole("region",{name:"逐题票数"});
+  await voteCase.selectOption("vue-result");
+  await expect(page).toHaveURL(/[?&]case=vue-result(?:[&#]|$)/);
+  const qwenVote = votes.locator("article").first();
+  await expect(qwenVote).toContainText("待人工确认");
+  await qwenVote.locator("summary").click();
+  await expect(qwenVote.locator("li")).toHaveCount(6);
+  await expect(qwenVote.locator("[data-chosen=true]")).toHaveCount(6);
+  assert(!await overflow(),"expanded ballot list width 320");
+  await voteCase.selectOption("learning");
+  await expect(qwenVote).toContainText("共 2 票");
+  await expect(qwenVote).toContainText("已过半");
+  await voteCase.selectOption("react-result");
+  await expect(votes).toContainText("使用 React 开发选课界面");
+  await expect(votes).toContainText("6 票");
+  await expect(qwenVote).toContainText("已按原规则调整");
+  assert(!await overflow(),"vote selection width 320");
+  assert.deepEqual(await page.evaluate(()=>window.reads),[]);
+  assert.deepEqual(await page.evaluate(()=>Object.keys(localStorage).filter(k=>k.startsWith("resumepilot"))),[]);
+  await page.goto(base+"/eval/vote?case=negative");
+  await page.locator('[data-ready="true"]').waitFor();
+  await expect(voteCase).toHaveValue("negative");
+  await expect(votes).toContainText("未调用模型");
+  assert(!await overflow(),"vote deep link width 320");
+  assert.deepEqual(await page.evaluate(()=>window.reads),[]);
+  assert.deepEqual(await page.evaluate(()=>Object.keys(localStorage).filter(k=>k.startsWith("resumepilot"))),[]);
   await page.goto(base+"/eval");
   await page.locator('[data-ready="true"]').waitFor();
   await page.getByRole("link",{name:"简历编辑器",exact:true}).click();
@@ -188,7 +235,7 @@ try {
   }
   assert.deepEqual(errors,[]);
   assert.deepEqual(blocked,[]);
-  console.log("PASS · retrieval, decision and model comparison dashboards, ranking, filters, deep links, replay, export, responsive layout, no resume reads or remote calls");
+  console.log("PASS · retrieval, decision, model comparison and voting dashboards, ranking, filters, deep links, replay, export, responsive layout, no resume reads or remote calls");
 } catch (error) {
   console.error((await page.locator("body").innerText()).slice(0,380),errors.slice(0,2));
   throw error;

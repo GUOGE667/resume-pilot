@@ -13,6 +13,7 @@ import { actions, type Action } from "@/lib/local-agent";
 const home = "/";
 const retrieval = "/eval";
 const decisions = "/eval/agent";
+const voting = "/eval/vote";
 const report = "https://github.com/GUOGE667/resume-pilot/blob/main/docs/MODELS.md";
 const models = (["qwen","smol"] as const).map(key=>{
   const rows = (key==="qwen"?qwen:smol).rows as Trace[];
@@ -198,7 +199,7 @@ export default function ModelDashboard() {
   return <main className="ev mc">
     <header className="ev-head"><div className="ev-wrap">
       <a className="brand" href={home} aria-label="ResumePilot 首页"><span className="brand-mark"><FileText size={19}/></span>ResumePilot</a>
-      <nav><a className="ev-editor" href={home}>简历编辑器</a><a href={retrieval}>检索评测</a><a href={decisions}>Agent 决策</a><a className="ev-here" aria-current="page" href="#cases">多模型对比</a></nav>
+      <nav><a className="ev-editor" href={home}>简历编辑器</a><a className="mc-retrieval" href={retrieval}>检索评测</a><a href={decisions}>Agent 决策</a><a className="ev-here" aria-current="page" href="#cases">多模型对比</a><a href={voting}>投票实验</a></nav>
       <a className="ev-report" href={report} target="_blank" rel="noopener noreferrer">实验报告</a>
     </div></header>
     <div className="ev-wrap">
