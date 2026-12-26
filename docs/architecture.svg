@@ -1,0 +1,92 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 840" width="1280" height="840" role="img" aria-labelledby="title desc" lang="zh-CN">
+  <title id="title">ResumePilot 如何从岗位要求生成追问</title>
+  <desc id="desc">浏览器读取简历原文，对岗位要求进行证据分级和检索。默认使用规则提示，也可启用本地 Qwen 选择检查和追问。用户核对后另存。离线评测使用独立的虚构样本。</desc>
+  <defs>
+    <style>
+      text { font-family: 'Microsoft YaHei', 'PingFang SC', 'Noto Sans CJK SC', sans-serif; fill: #152f42 }
+      .title { font-size: 37px; font-weight: 700 }
+      .head { font-size: 28px; font-weight: 700 }
+      .body { font-size: 22px; fill: #304c5e }
+      .key { font-size: 20px; font-weight: 700; fill: #006f63 }
+      .tag { font-size: 20px; font-weight: 700; fill: #365a99 }
+      .foot { font-size: 22px; fill: #dcebf3 }
+      .white { fill: #ffffff }
+      .flow { fill: none; stroke: #008272; stroke-width: 4; marker-end: url(#green) }
+      .opt { fill: none; stroke: #4266a7; stroke-width: 3; stroke-dasharray: 9 6; marker-end: url(#blue) }
+    </style>
+    <marker id="green" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto-start-reverse"><path d="M1 1 7 4 1 7Z" fill="#008272"/></marker>
+    <marker id="blue" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto-start-reverse"><path d="M1 1 7 4 1 7Z" fill="#4266a7"/></marker>
+  </defs>
+  <rect width="1280" height="840" fill="#f5f8fb"/>
+  <g transform="translate(40 36)">
+    <rect width="54" height="54" rx="13" fill="#007668"/>
+    <path d="M14 15H39 M14 26H30 M14 37H22 M29 36L34 41L43 29" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+  <text x="114" y="76" class="title">ResumePilot  /  从岗位要求到一次追问</text>
+  <path d="M839 66h49" class="flow"/>
+  <text x="901" y="73" class="key">默认规则</text>
+  <path d="M1018 66h49" class="opt"/>
+  <text x="1080" y="73" class="tag">手动启用模型</text>
+
+  <g fill="#fff" stroke="#ccdedf" stroke-width="2">
+    <rect x="40" y="126" width="352" height="229" rx="18"/>
+    <rect x="464" y="126" width="352" height="229" rx="18"/>
+    <rect x="888" y="126" width="352" height="229" rx="18"/>
+  </g>
+  <path d="M400 241H456" class="flow"/>
+  <path d="M824 241H880" class="flow"/>
+  <g transform="translate(66 0)">
+    <text y="167" class="key">01   /   浏览器本地</text>
+    <text y="217" class="head">读取经历与岗位要求</text>
+    <text y="261" class="body">表单或文本 PDF 导入</text>
+    <text y="294" class="body">当前版与历史版保留出处</text>
+    <text y="327" class="body">面试复盘单列为建议</text>
+  </g>
+  <g transform="translate(490 0)">
+    <text y="167" class="key">02   /   证据判断</text>
+    <text y="217" class="head">找到能支持任务的原句</text>
+    <text y="261" class="body">技能别名与实践分级</text>
+    <text y="294" class="body">BM25 排序与任务词筛选</text>
+    <text y="327" class="body">提示补充、核对或跳过</text>
+  </g>
+  <g transform="translate(914 0)">
+    <text y="167" class="key">03   /   本人确认</text>
+    <text y="217" class="head">补充事实并检查预览</text>
+    <text y="261" class="body">用户填写行动、方法或结果</text>
+    <text y="294" class="body">重新匹配并核对冲突</text>
+    <text y="327" class="body">确认后另存为新版本</text>
+  </g>
+
+  <path class="opt" d="M580 357V393H212V434"/>
+  <path class="opt" d="M1064 434V359"/>
+  <text x="603" y="401" class="tag">可选追问路径</text>
+  <text x="1082" y="401" class="tag">返回问题</text>
+  <rect x="40" y="436" width="1200" height="220" rx="18" fill="#e7effc" stroke="#c7d8f0" stroke-width="2"/>
+  <g transform="translate(66 0)">
+    <text y="478" class="tag">A   /   主线程</text>
+    <text y="525" class="head">控制器限制动作</text>
+    <text y="569" class="body">证据不足时停止或核对</text>
+    <text y="604" class="body">最多执行两次不同的检查</text>
+  </g>
+  <g transform="translate(490 0)">
+    <text y="478" class="tag">B   /   Web Worker</text>
+    <text y="525" class="head">Qwen 选择候选项</text>
+    <text y="569" class="body">接收分类、检查摘要及选项</text>
+    <text y="604" class="body">返回索引，工具由主线程执行</text>
+  </g>
+  <g transform="translate(914 0)">
+    <text y="478" class="tag">C   /   主线程</text>
+    <text y="525" class="head">校验追问方向</text>
+    <text y="569" class="body">单选或多顺序投票</text>
+    <text y="604" class="body">无多数时交给本人选择</text>
+  </g>
+  <path d="M385 522H462" class="opt" marker-start="url(#blue)"/>
+  <path d="M803 522H880" class="opt"/>
+
+  <rect x="40" y="689" width="1200" height="119" rx="18" fill="#163449"/>
+  <text x="66" y="738" class="head white">独立评测</text>
+  <text x="66" y="776" class="foot">虚构样本</text>
+  <path d="M231 712V785" stroke="#527184" stroke-width="2"/>
+  <text x="263" y="737" class="foot">用关键词、规则、BM25 和离线 BGE 评估实践分级与检索。</text>
+  <text x="263" y="776" class="foot">回放模型选择，复查工具、投票及最终动作。评测不读取个人简历。</text>
+</svg>
