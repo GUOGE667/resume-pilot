@@ -2,6 +2,54 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { analyzeJobRequirements } from "../lib/job-match.ts";
 
+const sqlMatch = (excerpt,section="实习经历 1") => analyzeJobRequirements("熟悉 SQL",[{section,excerpt}])[0];
+
+test("实践与相邻量化结果分开保存，连续引文保留原始空格、数字和单位",()=>{
+  const action = "我用 SQL 编写聚合查询";
+  for (const [separator,clause] of [
+    ["，","将日报处理时间缩短至 10 分钟"],
+    [",  ","查询延迟从 800 ms 降至 92.5 ms"],
+    ["，","查询效率提升 23.7％"],
+    ["，","内存使用量降低 25%"],
+    [", ","reducing runtime by 30%."],
+  ]) {
+    const quote = action+separator+clause;
+    const hit = sqlMatch("整理文档。"+quote+"；后续工作由同事接手。");
+    assert.equal(hit.level,"practice");
+    assert.equal(hit.evidence.excerpt,action);
+    assert.deepEqual(hit.evidence.metric,{quote,clause});
+  }
+});
+
+test("结果不能来自其他句子、另一项工作、别人的贡献或未实现的目标",()=>{
+  const action = "我用 SQL 编写聚合查询";
+  for (const suffix of [
+    "。将耗时缩短至 10 分钟", "；耗时降到 10 秒", "\n耗时减少 20%", "，但耗时减少 20%",
+    "，输出日报，耗时降低 10%", "，用 Python 将耗时缩短至 5 分钟", "，另一个项目处理时间缩短 25%",
+    "，同事将处理时间缩短至 10 分钟", "，由团队将耗时降低 10%", "，导师将耗时降至 200 ms",
+    "，耗时未缩短至 10 分钟", "，并非提高了 20%", "，预计降低 15%", "，拟把耗时缩短至 3 分钟",
+    "，速度提升 25%？", ", reducing runtime by 30%?", "，预估耗时降低 15%", "，如果速度提升 10%",
+    "，计划将耗时降低 20%", "，可能使速度提升 20%", ", with a target of reducing time by 30%",
+    "，参与 5 人项目提高质量", "，测试 20 次后效率有所提升", "，版本号为 2.3.1", "，运行了 3 次",
+  ]) {
+    const hit = sqlMatch(action+suffix);
+    assert.equal(hit.level,"practice",suffix);
+    assert.equal(hit.evidence.excerpt,action,suffix);
+    assert.equal(hit.evidence.metric,undefined,suffix);
+  }
+});
+
+test("出现数字不能把提及、学习、否定、冲突或技能清单升级为实践",()=>{
+  for (const [action,level,section] of [
+    ["SQL","mention"],["正在学习用 SQL 编写报表","learning"],["未使用 SQL","negative"],
+    ["用 SQL 编写报表","mention","专业技能"],["没有 SQL 经验。使用 SQL 编写报表","conflict"],
+  ]) {
+    const hit = sqlMatch(action+"，耗时减少 12%。",section);
+    assert.equal(hit.level,level,action);
+    assert.equal(hit.evidence.metric,undefined,action);
+  }
+});
+
 test("JD 要求随输入变化，并引用实际简历原文", () => {
   const sections = [
     { section: "项目经历", excerpt: "使用 React 完成后台页面。" },

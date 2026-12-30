@@ -204,11 +204,11 @@ export default function VoteDashboard() {
           <dl>
             <dt>岗位要求</dt><dd>{s.jd}</dd>
             <dt>简历原文</dt><dd>{s.excerpt}</dd>
+            {selected.metricClause && <><dt>相邻指标</dt><dd><b>{selected.metricClause}</b></dd></>}
             {s.history && <><dt>历史版本</dt><dd>{s.history}</dd></>}
             {s.review && <><dt>复盘建议</dt><dd>{s.review}</dd></>}
             <dt>预设动作</dt><dd><b>{actions[s.expected]}</b> · {s.reason}</dd>
           </dl>
-          {s.id==="sql-verify" && <p className="vt-warning">本例只检查了逗号前的分句，漏掉了 10 分钟。动作符合预设，仍需复核证据。</p>}
           {adaptive?<Walkthrough models={adaptiveModels} id={s.id} key={s.id}/>:<div className="ev-grid">
             {models.map(m=><Ballots key={m.key+s.id} model={m} id={s.id}/>)}
           </div>}

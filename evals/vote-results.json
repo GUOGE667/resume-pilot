@@ -185,7 +185,7 @@
                 "method",
                 "action"
               ],
-              "index": 2
+              "index": 0
             },
             {
               "order": [
@@ -201,7 +201,7 @@
                 "result",
                 "action"
               ],
-              "index": 2
+              "index": 0
             },
             {
               "order": [
@@ -209,7 +209,7 @@
                 "action",
                 "result"
               ],
-              "index": 2
+              "index": 0
             },
             {
               "order": [
@@ -217,7 +217,7 @@
                 "result",
                 "method"
               ],
-              "index": 0
+              "index": 2
             },
             {
               "order": [
@@ -228,8 +228,8 @@
               "index": 0
             }
           ],
-          "winner": "action",
-          "action": "result",
+          "winner": null,
+          "action": "review",
           "calls": 8
         },
         {

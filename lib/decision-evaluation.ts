@@ -7,6 +7,7 @@ export type Trace = {
   scenario: Scenario;
   skill: string;
   evidence: string | null;
+  metricClause?: string;
   decisions: (Decision & { index: number })[];
   steps: Omit<AgentStep, "ms">[];
   proposal: Action | null;
@@ -47,6 +48,7 @@ export async function evaluateScenario(scenario: Scenario, choose: Choose): Prom
     throw new Error(id + " 决策路径异常");
   const steps = result.steps.map(({tool,observation,kind})=>kind ? {tool,observation,kind} : {tool,observation});
   return {scenario,skill:item.label,evidence:item.evidence?.excerpt ?? null,
+    ...(item.evidence?.metric ? {metricClause:item.evidence.metric.clause} : {}),
     decisions,steps,proposal,action:result.action,question:result.question};
 }
 

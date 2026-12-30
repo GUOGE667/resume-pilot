@@ -14,17 +14,17 @@ ResumePilot 帮助学生整理个人经历，对照目标岗位修改简历，�
 
 在[自适应投票回放](https://resumepilot-ai-career.guolinghao6.chatgpt.site/eval/vote?mode=adaptive&case=history-task)中，点击「上一步」和「下一步」，观察第 5 票为什么能决定是否需要本人确认。两款本地模型合计从 152 次推理降到 142 次。每款模型各测 12 个需要推理的案例，24 个结论和完整投票均一致。这组测量只比较推理次数。[方法、条件与限制](docs/VOTING.md#自适应提前停止)。
 
-在[多顺序投票实验](https://resumepilot-ai-career.guolinghao6.chatgpt.site/eval/vote)逐票查看 16 个虚构案例。12 个需要模型的案例中，Qwen 自动处理 7 个，其余 5 个留给本人选择。SmolLM2 全部转人工。每款模型的推理次数从 32 增至 76。编辑器将投票作为可选功能，默认维持单次模式。详见[投票规则和复现步骤](docs/VOTING.md)。
+在[多顺序投票实验](https://resumepilot-ai-career.guolinghao6.chatgpt.site/eval/vote)逐票查看 16 个虚构案例。12 个需要模型的案例中，Qwen 自动处理 6 个，另 6 个留给本人选择。SmolLM2 全部转人工。每款模型的推理次数从 32 增至 76。编辑器将投票作为可选功能，默认维持单次模式。详见[投票规则和复现步骤](docs/VOTING.md)。
 
 ### 小模型能否替代当前模型
 
-打开[多模型对比](https://resumepilot-ai-career.guolinghao6.chatgpt.site/eval/models)，可以对照 Qwen2.5-0.5B、SmolLM2-135M 和固定首项策略。两款模型在同一台 CPU 上的整题耗时中位数分别为 3.02 秒和 1.82 秒。但只反转最后一轮选项，规则核对后符合预设的题数就从 12 与 9 变为 8 与 11。当前保留 Qwen，详见[实验记录与限制](docs/MODELS.md)。
+打开[多模型对比](https://resumepilot-ai-career.guolinghao6.chatgpt.site/eval/models)，可以对照 Qwen2.5-0.5B、SmolLM2-135M 和固定首项策略。两款模型在同一台 CPU 上的整题耗时中位数分别为 0.50 秒和 0.28 秒。但只反转最后一轮选项，规则核对后符合预设的题数就从 12 与 9 变为 8 与 11。当前保留 Qwen，详见[实验记录与限制](docs/MODELS.md)。
 
 ### Agent 选对了追问吗
 
-从 [Redis 缓存项目](https://resumepilot-ai-career.guolinghao6.chatgpt.site/eval/agent?case=redis-method)开始。原文已写出耗时降低 20%，模型仍想追问结果。工具发现方法缺失，控制器改问技术选型。再看 [SQL 耗时案例](https://resumepilot-ai-career.guolinghao6.chatgpt.site/eval/agent?case=sql-verify)，可以看到分句截断怎样造成动作碰巧符合预期。
+从 [Redis 缓存项目](https://resumepilot-ai-career.guolinghao6.chatgpt.site/eval/agent?case=redis-method)开始。原文已写出耗时降低 20%，模型仍想追问结果。工具发现方法缺失，控制器改问技术选型。再看 [SQL 耗时案例](https://resumepilot-ai-career.guolinghao6.chatgpt.site/eval/agent?case=sql-verify)，页面分别显示「我用 SQL 编写聚合查询」和「将日报处理时间缩短至 10 分钟」。本地检查保留了指标，追问转向比较基准和测量条件。
 
-16 个虚构案例中，12 个经过本机 Qwen 推理。模型初选有 8 个符合预设，规则核对后有 12 个符合。其余 4 个由规则直接处理。看板可在浏览器离线回放决策，实际推理复现和指标边界见[实验说明](docs/DECISIONS.md)。
+16 个虚构案例中，12 个经过本机 Qwen 推理。模型初选有 9 个符合预设，规则核对后有 12 个符合。其余 4 个由规则直接处理。看板可在浏览器离线回放决策，实际推理复现和指标边界见[实验说明](docs/DECISIONS.md)。
 
 ### 经历检索效果
 

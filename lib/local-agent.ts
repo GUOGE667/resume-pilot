@@ -1,4 +1,4 @@
-import { evidenceLabels, type JobRequirement } from "./job-match.ts";
+import { evidenceLabels, matchSkill, metricQuestion, type JobRequirement } from "./job-match.ts";
 import { checkResumeContent } from "./resume-feedback.ts";
 import type { LibraryResult } from "./experience-library.ts";
 import { collectAdaptiveVotes, collectVotes, type Vote } from "./order-vote.ts";
@@ -50,10 +50,13 @@ export async function runLocalAgent(item: JobRequirement, choose: Choose, signal
   const previous = current ? undefined :
     library?.facts.find(hit=>!hit.current && hit.kind !== "review" && hit.level==="practice");
   const advice = library?.advice[0];
+  const source = current ? item.evidence : previous ?
+    matchSkill(item.label,{section:"项目经历",excerpt:previous.text}).evidence : null;
   const questionFor = (action:Action)=>{
     const cite = previous && !["skip","verify"].includes(action)
       ? "请先核对「" + previous.source + "」中的经历是否适用于当前岗位。" : "";
-    return item.label + " · " + cite + prompts[action];
+    const prompt = action === "result" && source?.metric ? metricQuestion : prompts[action];
+    return item.label + " · " + cite + prompt;
   };
   let vote: Vote | undefined;
   const finish = (action: Action): AgentResult => {
@@ -76,7 +79,7 @@ export async function runLocalAgent(item: JobRequirement, choose: Choose, signal
       : /方案|取舍|方法|技术/.test(advice.text) ? "技术方法" : "个人行动";
     record("复盘建议","可关注" + theme + "，仅供参考");
   }
-  const quote = current ? item.evidence?.excerpt ?? "" : previous?.text ?? library?.facts[0]?.text ?? "";
+  const quote = source?.metric?.quote ?? source?.excerpt ?? "";
   const tools = new Map<string, () => string>();
   const gaps = new Set<Action>();
   if (quote.length >= 10 && (item.level === "practice" || previous)) {
@@ -86,6 +89,10 @@ export async function runLocalAgent(item: JobRequirement, choose: Choose, signal
         if (issue.includes("结果")) gaps.add("result");
         else if (issue.includes("方法")) gaps.add("method");
         else gaps.add("action");
+      }
+      if (!gaps.size && source?.metric) {
+        gaps.add("result");
+        return "已有量化结果，需核对测量方式和比较基准";
       }
       return check.findings.map(f=>f.issue).join("、") || "原句有行动、方法与结果线索";
     });
@@ -127,7 +134,8 @@ export async function runLocalAgent(item: JobRequirement, choose: Choose, signal
     proposal = allowed[await ask("选择追问",task,allowed.map(a=>actions[a]))];
   }
   if (gaps.size && !gaps.has(proposal)) {
-    record("核对模型选择", actions[proposal] + "与已发现的缺口不符，优先补缺");
+    record("核对模型选择", source?.metric && gaps.has("result")
+      ? "已有量化结果，优先核实测量方式" : actions[proposal] + "与已发现的缺口不符，优先补缺");
     return finish([...gaps][0]);
   }
   return finish(proposal);

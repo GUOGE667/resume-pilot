@@ -9,6 +9,30 @@ const snapshot = JSON.parse(readFileSync(new URL("../evals/agent-results.json",i
 const { rows } = snapshot;
 const byId = id=>rows.find(row=>row.scenario.id===id);
 
+test("SQL 量化结果在本地参与检查，模型和运行摘要不含原句或指标值",async()=>{
+  const original = byId("sql-verify");
+  assert.equal(original.evidence,"我用 SQL 编写聚合查询");
+  assert.equal(original.metricClause,"将日报处理时间缩短至 10 分钟");
+  const scenario = {...original.scenario,excerpt:"我用 SQL 编写聚合查询，将日报处理时间缩短至 73.5 秒。"};
+  const row = await evaluateScenario(scenario,async ({choices})=>{
+    // Force a contrary proposal after reading the tool summary.
+    return Math.max(0,choices.indexOf("追问本人做过的具体工作"));
+  });
+  assert.equal(row.metricClause,"将日报处理时间缩短至 73.5 秒");
+  assert.match(row.steps.find(s=>s.tool==="检查行动和结果").observation,/已有量化结果/);
+  assert.match(row.decisions.at(-1).task,/比较基准/);
+  assert.doesNotMatch(JSON.stringify([row.decisions,row.steps]),/聚合查询|日报|73\.5|结果缺少/);
+  assert.equal(row.proposal,"action");
+  assert.equal(row.action,"result");
+  assert.match(row.question,/比较基准和测量条件/);
+});
+
+test("即使动作不变，遗漏指标分句也会导致回放校验失败",async()=>{
+  const copy = structuredClone(rows);
+  delete copy.find(r=>r.scenario.id==="sql-verify").metricClause;
+  await assert.rejects(replayDecisions(copy),/sql-verify 轨迹不一致/);
+});
+
 test("模型配置与快照版本一致，全部案例可离线回放，忽略对象字段顺序",async()=>{
   assert.equal(snapshot.modelId,modelId);
   assert.equal(snapshot.revision,revision);

@@ -64,7 +64,7 @@ function outcome(row:Trace) {
 function Detail({row}:{row:Trace}) {
   const {scenario:s,skill,question,steps,action,proposal,evidence} = row;
   const {inferences,tools} = counts(row);
-  const truncated = s.level==="practice" && !s.history && evidence && evidence!==s.excerpt.replace(/[。！？]$/,"");
+  const truncated = s.level==="practice" && !s.history && evidence && !row.metricClause && evidence!==s.excerpt.replace(/[。！？]$/,"");
   return <section aria-label="案例详情" className="ev-panel dec-detail" id="detail">
     <div className="dec-title">
       <h2>{skill} · {s.title}</h2>
@@ -76,8 +76,13 @@ function Detail({row}:{row:Trace}) {
       {s.history && <><dt>历史版本</dt><dd>{s.history}</dd></>}
       {s.review && <><dt>复盘建议</dt><dd>{s.review}</dd></>}
       {truncated && <><dt>命中片段</dt><dd>{evidence}</dd></>}
+      {row.metricClause && <>
+        <dt>实践分句</dt><dd>{evidence}</dd>
+        <dt>相邻指标</dt><dd className="dec-metric">{row.metricClause}</dd>
+      </>}
     </dl>
-    {truncated && <p className="dec-warning">检查器只拿到了部分原文。{s.id==="sql-verify" && "虽然最终动作符合预期，逗号后的 10 分钟并未参与检查。"}</p>}
+    {truncated && <p className="dec-warning">命中片段只覆盖部分原文，请核对上下文。</p>}
+    {row.metricClause && <p className="dec-context">本地检查会同时读取这两段。模型只收到检查摘要，原始数字留在浏览器。</p>}
     <div className="dec-compare">
       <div><span>{proposal ? "模型初选" : "决策路径"}</span><strong>{proposal ? actions[proposal] : "未调用模型"}</strong></div>
       <ArrowRight size={18} aria-hidden="true"/>

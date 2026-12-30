@@ -1,4 +1,4 @@
-import { analyzeJobRequirements, evidenceLabels, type JobRequirement } from "./job-match.ts";
+import { analyzeJobRequirements, evidenceLabels, metricQuestion, type JobRequirement } from "./job-match.ts";
 import { analyzeDraftJobRequirements } from "./version-compare.ts";
 import { checkResumeContent } from "./resume-feedback.ts";
 import type { ResumeDraft } from "./resume-backup.ts";
@@ -17,7 +17,7 @@ export function nextQuestion(item: JobRequirement) {
     case "negative": return "原文已说明未实践。可以跳过这一项，保留真实情况。";
     case "learning": return "除了学习或计划，你是否完成过相关练习？如果有，写出实际完成的部分。";
     case "mention": return "在哪项工作中用过这项技能？写清你的操作和交付物。";
-    case "practice": return "这项工作如何验收？可补充测试方法、交付物或有记录的结果。";
+    case "practice": return item.evidence?.metric ? metricQuestion : "这项工作如何验收？可补充测试方法、交付物或有记录的结果。";
     case "missing": return "有相关实践但还没写进简历吗？仅在做过时补充具体工作。";
   }
 }

@@ -10,18 +10,26 @@
 
 | 比较对象 | 符合预设 | 分母 |
 | --- | ---: | --- |
-| Qwen 初选 | 8/12 | 进入模型的案例 |
+| Qwen 初选 | 9/12 | 进入模型的案例 |
 | 同一批案例经规则核对后的动作 | 12/12 | 进入模型的案例 |
 | 规则直接处理 | 4/4 | 明确否定、描述冲突、两例任务证据不足 |
 
-在 12 例中，4 例从不符合转为符合，0 例从符合转为不符合。共执行 22 次工具检查、32 次受限推理。模型每次从给定选项中选择一个字母。唯一选项直接采用，不计推理。第二轮选择提前结束会计一次推理，不算工具检查。
+在 12 例中，3 例从不符合转为符合，0 例从符合转为不符合。共执行 22 次工具检查、32 次受限推理。模型每次从给定选项中选择一个字母。唯一选项直接采用，不计推理。第二轮选择提前结束会计一次推理，不算工具检查。
 
 样本为人工编写的虚构场景，覆盖已有演示场景和新增边界案例。评分只比较动作标签，未独立评估工具选择是否最优、问题措辞、事实完整性或求职效果。模型初选已经使用了工具观测和受限动作集合。两行差异只反映追加的规则核对，无法说明引入模型相对纯规则的收益。没有独立盲测或真实用户数据。
+
+## SQL 案例的修复前后
+
+原句是「我用 SQL 编写聚合查询，将日报处理时间缩短至 10 分钟。」[旧轨迹](https://github.com/GUOGE667/resume-pilot/blob/d68d25287e2fe7b9cb3420c53a9b585af2217aa7/evals/agent-results.json)只保留了逗号前的实践分句。检查器误判缺少结果，将 Qwen 初选的「个人行动」改为「结果与验证方式」。最终标签符合预设，却遗漏了已经写出的耗时。
+
+[新轨迹](../evals/agent-results.json)把「我用 SQL 编写聚合查询」记为 `evidence`，把「将日报处理时间缩短至 10 分钟」记为 `metricClause`。本地工具读取两段原文，模型得到「已有量化结果，需核对测量方式和比较基准」的摘要。模型初选就指向验证方式，页面追问数字如何测得。
+
+沿用同一组 16 个虚构案例和原预设，Qwen 的单次推理轨迹只有本例变化。12 个模型案例中，初选符合数从 8 增至 9，规则核对后仍为 12。[多顺序投票](VOTING.md)中本例改由用户选择，自动处理数从 7 降至 6。这是对已知问题的回归检查，不能据此推断其他简历上的效果。
 
 ## 面试演示
 
 1. [Redis 缺少方法](https://resumepilot-ai-career.guolinghao6.chatgpt.site/eval/agent?case=redis-method)展示工具如何改变追问。模型先检查来源，再检查行动与结果，仍想追问结果。控制器根据方法缺口转向技术选型。
-2. [SQL 耗时](https://resumepilot-ai-career.guolinghao6.chatgpt.site/eval/agent?case=sql-verify)展示指标盲点。预设要求核实耗时，实际检查器只看到逗号前的分句，因此判定缺少结果。最终动作匹配，但工具没有看到 10 分钟。这一例保留在上表中，不能把四次标签修正全部解读成理解能力提升。
+2. [SQL 耗时](https://resumepilot-ai-career.guolinghao6.chatgpt.site/eval/agent?case=sql-verify)可对照「实践分句」「相邻指标」和工具检查摘要，查看模型实际得到什么信息。
 3. [跨版本匹配](https://resumepilot-ai-career.guolinghao6.chatgpt.site/eval/agent?case=history-task)和[只有当前版](https://resumepilot-ai-career.guolinghao6.chatgpt.site/eval/agent?case=wrong-task)都要求视频通话。前一例有历史原句，追问时提示先核对来源。后一例只找到选课界面，规则直接停止。
 4. [矛盾描述](https://resumepilot-ai-career.guolinghao6.chatgpt.site/eval/agent?case=conflict)要求本人核对原文。复盘建议只能影响关注点，不能充当实践证据。
 

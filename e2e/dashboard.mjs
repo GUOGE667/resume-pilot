@@ -118,9 +118,14 @@ try {
     JSON.parse(readFileSync("evals/agent-results.json","utf8")));
   await button("规则修正").click();
   const cases = page.getByRole("combobox",{name:"选择案例"});
+  await expect(cases.locator("option[value=redis-method]")).toHaveCount(1);
+  await button("全部案例").click();
   await cases.selectOption("sql-verify");
   await expect(page).toHaveURL(/case=sql-verify/);
-  await expect(detail).toContainText("10 分钟并未参与检查");
+  await expect(detail.locator("dd.dec-metric")).toHaveText("将日报处理时间缩短至 10 分钟");
+  await expect(detail.locator("ol")).toContainText("已有量化结果");
+  await expect(detail.locator("blockquote")).toContainText("比较基准");
+  await expect(detail).not.toContainText("结果缺少可核验线索");
   await detail.locator("summary").click();
   await expect(detail.getByText("第 1 轮 · 模型选择")).toBeVisible();
   assert(!await overflow(),"decision candidates width 320");
@@ -160,6 +165,8 @@ try {
   });
   const compareCase = page.getByRole("combobox",{name:"对比案例"});
   const comparison = page.getByRole("region",{name:"逐题对照"});
+  await compareCase.selectOption("sql-verify");
+  await expect(comparison.locator("dt + dd").filter({hasText:/^将日报处理时间缩短至 10 分钟$/})).toBeVisible();
   await compareCase.selectOption("react-result");
   await expect(page).toHaveURL(/[?&]case=react-result(?:[&#]|$)/);
   await expect(comparison).toContainText("使用 React 开发选课界面");
@@ -198,6 +205,9 @@ try {
   assert.deepEqual(JSON.parse(readFileSync(await (await voteDownload).path(),"utf8")),snapshot("vote-results"));
   const voteCase = page.getByRole("combobox",{name:"投票案例"});
   const votes = page.getByRole("region",{name:"逐题票数"});
+  await voteCase.selectOption("sql-verify");
+  await expect(votes.locator("dt + dd").filter({hasText:/^将日报处理时间缩短至 10 分钟$/})).toBeVisible();
+  await expect(votes.locator("article").first()).toContainText("待人工确认");
   await voteCase.selectOption("vue-result");
   await expect(page).toHaveURL(/[?&]case=vue-result(?:[&#]|$)/);
   const qwenVote = votes.locator("article").first();

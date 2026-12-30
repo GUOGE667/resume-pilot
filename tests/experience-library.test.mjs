@@ -17,6 +17,37 @@ const history = (text=quote) => updateActiveDraft(
 const feedback = { role:"前端实习",summary:"补充结果",improvements:["TypeScript 请说明技术取舍。"],strengths:[],actionPlan:[] };
 const notes = addReview([],feedback,"a",saved);
 
+test("旧版经历也按同一来源检查量化结果，保留核对提醒并排除同事数字",async()=>{
+  const [sql] = analyzeJobRequirements("熟悉 SQL",[]);
+  for (const prefix of ["","同事","预计"]) {
+    const text = "我用 SQL 编写聚合查询，"+prefix+"将日报耗时降到 27 分钟。";
+    const library = retrieveLibrary(buildLibrary(history(text),[]),sql);
+    const result = await runLocalAgent(sql,async decision=>{
+      assert.doesNotMatch(JSON.stringify(decision),/课程平台|聚合查询|日报|27/);
+      return 0;
+    },new AbortController().signal,undefined,library);
+    assert.match(result.question,/请先核对.*主简历/);
+    assert.equal(result.question.includes("比较基准"),!prefix,text);
+    assert.equal(result.steps.some(s=>s.observation.includes("结果缺少")),!!prefix,text);
+  }
+});
+
+test("量化结果的任务词不能单独解除当前实践与岗位任务的不匹配",async()=>{
+  const text = "我用 SQL 编写聚合查询，将日报处理时间缩短至 10 分钟。";
+  const [sql] = analyzeJobRequirements("使用 SQL 开发日报处理",[{section:"项目经历 1",excerpt:text}]);
+  const library = retrieveLibrary(buildLibrary(createVersionStore(draft(text)),[]),sql);
+  assert(sql.evidence.metric);
+  assert.equal(library.currentMismatch,true);
+  assert.equal(library.taskMissing,true);
+  assert.equal(library.facts.length,0);
+  const [empty] = analyzeJobRequirements(sql.jdExcerpt,[]);
+  assert.equal(retrieveLibrary(buildLibrary(history(text),[]),empty).taskMissing,true);
+  const related = "我用 SQL 编写日报处理查询，将运行时间缩短至 10 分钟。";
+  assert.equal(retrieveLibrary(buildLibrary(history(related),[]),empty).facts[0].text,related);
+  const result = await runLocalAgent(sql,()=>assert.fail("不得直接推理"),new AbortController().signal,undefined,library);
+  assert.equal(result.action,"skip");
+});
+
 test("运行统计按去重后的候选计算，保留展示截断前总数和真实耗时",()=>{
   const texts = [quote,quote,"用 TS 开发课程直播播放器。","用 TS 开发看板。",
     ...[1,2,3,4].map(i=>"用 TS 开发课程筛选表格第"+i+"版。")];

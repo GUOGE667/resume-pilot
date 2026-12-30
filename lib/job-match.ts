@@ -2,7 +2,11 @@ export type ResumeEvidence = {
   section: string;
   excerpt: string;
   contextOnly?: boolean;
+  // Local writing checks only. Matching and task coverage use the original excerpt.
+  metric?: { clause: string; quote: string };
 };
+
+export const metricQuestion = "原文已有量化结果。这个数字是怎么测出来的？请核对比较基准和测量条件。";
 
 export const evidenceLabels = {
   practice: "有实践描述", learning: "学习或计划", mention: "仅提及",
@@ -63,6 +67,7 @@ const PREFIX_NEGATION = new RegExp(`${NEGATION}.{0,36}$`, "u");
 const SUFFIX_NEGATION = new RegExp(`^\\s*(?:[（(]\\s*)?(?:经验|技能|背景)?\\s*(?:均|都)?\\s*${NEGATION}`, "u");
 const GROUPED_SUFFIX_NEGATION = new RegExp(`^(?:\\s*(?:[、/]|和|与|及|或)\\s*[\\p{L}\\p{N}.+#-]+){1,4}\\s*(?:均|都)?\\s*${NEGATION}`, "u");
 const CLAUSE_BREAK = /[。！？!?；;，,\n\r]|(?:但是|但|不过|然而|却|\bbut\b)/giu;
+const WITH_BREAKS = new RegExp("(" + CLAUSE_BREAK.source + ")", "iu");
 
 function mentionPattern(alias: string): RegExp {
   const escaped = alias.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
@@ -90,6 +95,36 @@ const ASPIRATION = /计划|拟用|准备|打算|希望|有意|将来|想学|将�
 const ACTION = /编写|搭建|开发|部署|封装|上线|落地|修复|实现|交付|接入|构建|重构|测试了|训练|复现|清洗|处理|整理|分析了|维护|调优|优化了|优化\s+[A-Za-z]|压缩|迁移|重写|合并|管理|完成|统计|计算|转换|验证|集成|配置|设计|开展|改造|拆分|built|deployed|implemented|developed|trained|created|maintained/i;
 const priority = { practice: 4, negative: 3, learning: 2, mention: 1 };
 
+// Keep the skill and the outcome separately attributable. Only inspect the next
+// comma clause in the same sentence, never a later claim or an entire paragraph.
+const CHANGE = /缩短|减少|降低|下降|节省|提升|提高|增长|增至|降至|降为|压缩[至到]|加快|加速|达到|降到|减至|从.{1,16}到|\b(?:reduc(?:ed|ing)|improv(?:ed|ing)|increas(?:ed|ing)|cut(?:ting)?)\b/i;
+const QUANTITY = /\d+(?:\.\d+)?\s*(?:[%％]|个百分点|倍|毫秒|秒|分钟|小时|天|周|人|用户|条|次|页|份|项|万|亿|[kmgt]b\b|ms\b|s\b|seconds?\b|minutes?\b|hours?\b)/i;
+const UNCERTAIN = /不|未|没|无法|无效|否认|并非|是否|预计|预期|预估|如果|需要|力争|目标|有望|争取|拟[将把]|可能|可将|尝试|期望|未来|以后|今后|下一步|尚待|待验证|吗|\b(?:not|never|no|without|target|expected|planned|aim|will|could|would|may|might|if)\b/i;
+const OTHER_ACTOR = /同事|他人|别人|其他人|他组|队友|团队|成员|导师|经理|同学|他负责|她负责|\b(?:team|colleague)\b/i;
+const OTHER_TASK = /^\s*(?:而|另|又|此外)|其他项目|开发|编写|搭建|重构|部署|新建|实现|接入|使用(?!量|率)|采用|基于|迁移|维护|设计|构建|上线|发布|修复/;
+
+export function hasQuantifiedChange(text:string) {
+  const change = CHANGE.exec(text);
+  if (!change) return false;
+  const rest = text.slice(change.index + change[0].length);
+  const amount = QUANTITY.exec(rest);
+  return !!amount && amount.index <= 28 && !/[，,。；;!?\r\n]/.test(rest.slice(0,amount.index));
+}
+
+function adjacentMetric(parts:string[], i:number): ResumeEvidence["metric"] {
+  const separator = parts[i+1];
+  if (separator !== "，" && separator !== ",") return;
+  if (parts[i+3] === "？" || parts[i+3] === "?") return;
+  const action = parts[i].trimStart();
+  const outcome = parts[i+2].trimEnd();
+  if (action.length > 160 || outcome.length > 96 || !hasQuantifiedChange(outcome)) return;
+  const quote = action+separator+outcome;
+  if (UNCERTAIN.test(quote) || OTHER_ACTOR.test(quote) || ASPIRATION.test(quote) ||
+      OTHER_TASK.test(outcome) || /\.(?!\d|$)/.test(outcome) ||
+      REQUIREMENTS.some(({aliases})=>allMentions(outcome, aliases).length)) return;
+  return {clause:outcome.trim(), quote};
+}
+
 // Classify each occurrence within its clause. Exclude the keyword itself so
 // nouns such as “性能优化” don't count as completed actions.
 function findEvidence(sections: ResumeEvidence[], aliases: string[]): Pick<JobRequirement, "level" | "evidence" | "contrary"> {
@@ -98,7 +133,9 @@ function findEvidence(sections: ResumeEvidence[], aliases: string[]): Pick<JobRe
     if (section === "求职方向") continue;
     const context = contextOnly || /^(?:教育|专业技能|技能)/.test(section);
     const detail = /^(?:项目|实习|工作)/.test(section);
-    for (const clause of text.split(CLAUSE_BREAK)) {
+    const parts = text.split(WITH_BREAKS);
+    for (let i=0; i<parts.length; i+=2) {
+      const clause = parts[i];
       for (const {index, length} of allMentions(clause, aliases)) {
         const left = clause.slice(Math.max(0, index - 36), index);
         const right = clause.slice(index + length, index + length + 36);
@@ -108,7 +145,12 @@ function findEvidence(sections: ResumeEvidence[], aliases: string[]): Pick<JobRe
           !context && ACTION.test(around) && !/团队其他人|他人负责|同事负责|由同事|其他成员/.test(around) ? "practice" : "mention";
         const rank = priority[level] * 10 + (context ? 0 : detail ? 2 : 1);
         if ((hits.get(level)?.rank ?? -1) < rank) {
-          hits.set(level, { rank, source: { section, excerpt: excerpt(clause, index, length) } });
+          const source: ResumeEvidence = {section, excerpt:excerpt(clause, index, length)};
+          if (level === "practice") {
+            const metric = adjacentMetric(parts,i);
+            if (metric) source.metric = metric;
+          }
+          hits.set(level, {rank,source});
         }
       }
     }
@@ -117,14 +159,18 @@ function findEvidence(sections: ResumeEvidence[], aliases: string[]): Pick<JobRe
   if (!strongest) return {level:"missing", evidence:null};
   const [level, {source}] = strongest;
   const contrary = hits.get("negative")?.source;
-  if (level === "practice" && contrary) return {level:"conflict", evidence:source, contrary};
+  if (level === "practice" && contrary) return {level:"conflict", evidence:{section:source.section,excerpt:source.excerpt}, contrary};
   return {level, evidence:source};
 }
 
 // Match one known skill without treating the supplied sentence as a new JD.
 export function evidenceForSkill(label: string, section: ResumeEvidence) {
+  return matchSkill(label,section).level;
+}
+
+export function matchSkill(label: string, section: ResumeEvidence) {
   const definition = REQUIREMENTS.find(entry => entry.label === label);
-  return definition ? findEvidence([section], definition.aliases).level : "missing";
+  return definition ? findEvidence([section], definition.aliases) : {level:"missing" as const,evidence:null};
 }
 
 // Isolate the selected requirement so adjacent skills do not become task clues.

@@ -201,4 +201,23 @@ try {
   await expect(inspector).toContainText("本地模型 · 未运行");
   await expect(inspector).not.toContainText("选择工具");
   assert.equal(before,await snapshot());
+
+  // Return to the real worker. A correct action alone doesn't prove the tool saw the number.
+  await page.context().unroute(base+"/qwen-worker.mjs");
+  await page.getByRole("textbox",{name:"职位 JD",exact:true}).fill("熟悉 SQL");
+  await page.getByRole("tab",{name:"经历",exact:true}).click();
+  await page.getByRole("textbox",{name:"工作内容",exact:true}).fill("我用 SQL 编写聚合查询，将日报处理时间缩短至 10 分钟。");
+  await page.getByRole("tab",{name:"岗位匹配",exact:true}).click();
+  const sqlBefore = await snapshot();
+  await expect(coach.locator(":scope > blockquote")).toContainText("10 分钟");
+  await panel.locator("summary").click();
+  await panel.getByText("加载并运行本地模型").click();
+  await expect(panel.getByRole("status")).toContainText("已完成",{timeout:190000});
+  await inspector.locator("summary").click();
+  await expect(inspector).toContainText("已有量化结果");
+  await expect(inspector).not.toContainText("结果缺少可核验线索");
+  await expect(panel.locator(":scope > strong")).toContainText("比较基准");
+  assert.equal(sqlBefore,await snapshot());
+  assert.deepEqual(forbidden,[]);
+  console.log("PASS · real Qwen WASM uses the metric summary without changing the resume");
 } finally {server.close();await browser.close();}

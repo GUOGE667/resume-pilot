@@ -98,6 +98,33 @@ try {
   await tab("岗位匹配");
   await expect(panel).not.toContainText(feedback.summary);
   assert.equal((await reviews())?.length ?? 0,0);
+
+  // The nested library shows the full source even when the coach must exclude a metric.
+  const coach = page.getByRole("region",{name:"逐项补充经历"});
+  const evidence = coach.locator(":scope > blockquote");
+  const question = coach.locator(":scope > p").first();
+  const sql = "我用 SQL 编写聚合查询";
+  const outcome = "将日报处理时间缩短至 10 分钟";
+  await box("职位 JD").fill("熟悉 SQL");
+  await tab("经历");
+  await box("工作内容").fill(sql+"，"+outcome+"。");
+  await tab("岗位匹配");
+  await expect(evidence).toContainText(sql+"，"+outcome);
+  await expect(question).toContainText("比较基准");
+  await box("职位 JD").fill("使用 SQL 开发日报处理");
+  await expect(question).toContainText("还需核对");
+  await expect(coach.locator(".agent-inspector")).toContainText("任务证据不足");
+  await expect(coach.locator(".local-agent")).toHaveCount(0);
+  await box("职位 JD").fill("熟悉 SQL");
+  for (const prefix of ["同事","预计"]) {
+    await tab("经历");
+    await box("工作内容").fill(sql+"，"+prefix+outcome+"。");
+    await tab("岗位匹配");
+    await expect(evidence).toContainText(sql);
+    await expect(evidence).not.toContainText("10 分钟");
+    await expect(question).toContainText("如何验收");
+    await expect(question).not.toContainText("比较基准");
+  }
   assert.deepEqual(blocked,[]);
-  console.log("PASS · review opt-in, retrieval, mobile, dedup, preview, new version, removal, zero external requests");
+  console.log("PASS · review opt-in, retrieval, mobile, dedup, preview, new version, removal, metric attribution, zero external requests");
 } finally {await browser.close();}

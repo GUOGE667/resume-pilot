@@ -10,11 +10,13 @@
 
 | 决策方式 | 初选符合预设 | 规则核对后符合预设 | 每轮真实推理次数 | 每轮工具检查次数 |
 | --- | ---: | ---: | ---: | ---: |
-| [Qwen2.5-0.5B](../evals/agent-results.json) | 8/12 | 12/12 | 32 | 22 |
+| [Qwen2.5-0.5B](../evals/agent-results.json) | 9/12 | 12/12 | 32 | 22 |
 | [SmolLM2-135M](../evals/smol-results.json) | 6/12 | 9/12 | 32 | 22 |
 | 固定首项 | 6/12 | 9/12 | 0 | 22 |
 
-原顺序下两款模型最终动作不同的三题都是弱证据场景。[只有复盘](https://resumepilot-ai-career.guolinghao6.chatgpt.site/eval/models?case=review-only)、[仍在学习](https://resumepilot-ai-career.guolinghao6.chatgpt.site/eval/models?case=learning)和[没有证据](https://resumepilot-ai-career.guolinghao6.chatgpt.site/eval/models?case=missing)的预设是停止追问。Qwen 选择停止，SmolLM2 选择核实个人行动。现实中可以有其他合理做法。另有 [SQL 耗时](https://resumepilot-ai-career.guolinghao6.chatgpt.site/eval/models?case=sql-verify)恰好符合动作预设，但分句提取时遗漏指标，动作分数无法反映这个问题。
+原顺序下两款模型最终动作不同的三题都是弱证据场景。[只有复盘](https://resumepilot-ai-career.guolinghao6.chatgpt.site/eval/models?case=review-only)、[仍在学习](https://resumepilot-ai-career.guolinghao6.chatgpt.site/eval/models?case=learning)和[没有证据](https://resumepilot-ai-career.guolinghao6.chatgpt.site/eval/models?case=missing)的预设是停止追问。Qwen 选择停止，SmolLM2 选择核实个人行动。现实中可以有其他合理做法。
+
+[SQL 耗时](https://resumepilot-ai-career.guolinghao6.chatgpt.site/eval/models?case=sql-verify)中，两款模型都收到了核对测量方式和比较基准的工具摘要，单次模式下都选择追问验证方式。详见[修复前后](DECISIONS.md#sql-案例的修复前后)。
 
 ## 选项顺序实验
 
@@ -22,7 +24,7 @@
 
 | 模型 | 原流程所有多选中选首项 | 倒序后追问初选发生变化 | 倒序后初选符合 | 倒序后规则核对符合 |
 | --- | ---: | ---: | ---: | ---: |
-| Qwen2.5 | 20/32 | 8/12 | 2/12 | 8/12 |
+| Qwen2.5 | 21/32 | 9/12 | 2/12 | 8/12 |
 | SmolLM2 | 32/32 | 12/12 | 4/12 | 11/12 |
 
 两款模型都表现出顺序敏感性。Qwen 的 12/12 仅成立于原顺序、已有工具和既定规则。SmolLM2 在倒序下仍然 12 次选首项，这次碰巧有更多题的预设与首项相近。后续可预先登记多种排列，报告平均分和最差分，引入独立标注的新样本。
@@ -33,13 +35,13 @@
 
 | 模型 | 整题中位数 | 单次推理中位数 | 加载中位数 | 进程峰值 | 权重文件 |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| Qwen2.5 | 3.02 秒 | 1.00 秒 | 5.30 秒 | 2032 MiB | 488 MiB |
-| SmolLM2 | 1.82 秒 | 0.58 秒 | 1.37 秒 | 731 MiB | 131 MiB |
+| Qwen2.5 | 0.50 秒 | 0.17 秒 | 1.28 秒 | 2103 MiB | 488 MiB |
+| SmolLM2 | 0.28 秒 | 0.09 秒 | 0.34 秒 | 760 MiB | 131 MiB |
 
 - Windows x64，Intel Core i9-14900HX，Node v24.18.0，Transformers.js 3.7.2。两者均使用 CPU、q8 权重、4 个算子内线程、相同中文指令与单字母受限贪心解码。各自使用原生分词器与对话模板，输入 token 数和工具观测可能不同。根据 [SmolLM2 模型卡](https://huggingface.co/HuggingFaceTB/SmolLM2-135M-Instruct#limitations)，该模型主要面向英语。实验只反映当前中文任务。
 - 按 Qwen、SmolLM2、SmolLM2、Qwen 顺序串行启动四个独立进程。父进程先核对权重摘要。每个子进程单独加载分词器和模型，先运行一个预热请求。文件可能已在系统缓存中。加载时间不含下载、模块导入和预热。
 - 每个模型的整题中位数基于 24 次调用流程，包含匹配、检索、工具、推理和规则。单次推理中位数来自 64 次真正的多选，含分词和受限解码。唯一选项不会调用模型。[进程峰值](https://nodejs.org/api/process.html#processresourceusage)取两个子进程各自在推理结束时报告的最大驻留集高水位中的较大值，包含运行库、加载暂存和模型。浏览器和手机的表现可能不同。
-- 两轮的每一条选择、工具反馈和最终动作必须一致，计时值允许不同。结果受负载、运行库和设备影响，没有进行显著性检验。
+- 两轮的每一条选择、工具反馈和最终动作必须一致，计时值允许不同。结果受负载、运行库和设备影响，没有进行显著性检验。新版与旧版测试时的机器负载和缓存状态没有统一控制，耗时差异无法归因于分句修复。
 
 ## 复现
 

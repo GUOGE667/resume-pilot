@@ -49,7 +49,7 @@ export function EvidenceCoach({draft, library, onSave}: {draft:ResumeDraft; libr
       </select>
     </label>
     <p>{result?.currentMismatch ? "当前原文能说明用过该技能，但还需核对是否做过岗位要求的具体任务。" : plan.question}</p>
-    {item.evidence && <blockquote>{item.evidence.section} · {item.evidence.excerpt}</blockquote>}
+    {item.evidence && <blockquote>{item.evidence.section} · {item.evidence.metric?.quote ?? item.evidence.excerpt}</blockquote>}
     {item.contrary && <blockquote>{item.contrary.section} · {item.contrary.excerpt}</blockquote>}
     {!preview && result && <ExperienceLibrary result={result} skill={item.label} onUse={editable && options.length ? cite : undefined}/>}
     <AgentInspector key={JSON.stringify([item.label,result?.advice.map(x=>x.saved),result?.facts.map(x=>x.source)])} plan={plan} library={result} preview={preview} />

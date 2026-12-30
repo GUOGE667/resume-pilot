@@ -123,7 +123,7 @@ npm run eval:vectors
 
 实测发现模型有时会在缺少验收结果时追问个人分工。若检查工具已找到缺口，程序会核对模型选择并在不匹配时改用对应问题，页面会展示修正轨迹。这些判断基于局部原文，可能漏掉其他分句中的结果。模型对话质量未做独立盲测，下面的 F1 仅属于实践判别。
 
-在[投票看板](https://resumepilot-ai-career.guolinghao6.chatgpt.site/eval/vote?case=react-result)展开两个模型的「逐票查看选项顺序」。同样的三个动作，每个动作在首位出现两次。如果模型总选首项，三项会各得两票。在编辑器的「本地模型追问」中勾选「多顺序投票」，没有过半时可手动选题或跳过。Qwen 在 12 题中转人工 5 题，SmolLM2 全部转人工。面试时可以用[实验报告](VOTING.md)解释为什么要同时看误选、覆盖率和推理次数。
+在[投票看板](https://resumepilot-ai-career.guolinghao6.chatgpt.site/eval/vote?case=react-result)展开两个模型的「逐票查看选项顺序」。同样的三个动作，每个动作在首位出现两次。如果模型总选首项，三项会各得两票。在编辑器的「本地模型追问」中勾选「多顺序投票」，没有过半时可手动选题或跳过。Qwen 在 12 题中转人工 6 题，SmolLM2 全部转人工。面试时可以用[实验报告](VOTING.md)解释为什么要同时看误选、覆盖率和推理次数。
 
 如果面试官问如何减少冗余推理，打开[自适应投票](https://resumepilot-ai-career.guolinghao6.chatgpt.site/eval/vote?mode=adaptive&case=history-task)。在第 4 步，最高票数为 2，剩余两票仍可能使某项达到 4 票。走到第 5 步时，两款模型都只剩一票且最高仍为 2，可以确定需要本人确认。另一个[旧版实践案例](https://resumepilot-ai-career.guolinghao6.chatgpt.site/eval/vote?mode=adaptive&case=history)演示达到过半门槛后，为什么还要检查证据缺口。实验中 Qwen 的完整流程少了 2 次推理，SmolLM2 少了 8 次，人工确认数量不变。
 
@@ -134,10 +134,10 @@ node evals/setup-agent.mjs
 npm run eval:agent
 ```
 
-在[决策看板](https://resumepilot-ai-career.guolinghao6.chatgpt.site/eval/agent)先选「规则修正」展示 Redis 的追问变化，再选 SQL 解释分句遗漏，最后切换「规则直达」查看为什么冲突时暂停追问。点击「回放校验」可重跑检索与控制器，模型选择来自已记录的快照。
+在[决策看板](https://resumepilot-ai-career.guolinghao6.chatgpt.site/eval/agent)先选「规则修正」展示 Redis 的追问变化，再切回「全部案例」选 SQL，核对「实践分句」「相邻指标」和测量基准追问，最后切换「规则直达」查看为什么冲突时暂停追问。点击「回放校验」可重跑检索与控制器，模型选择来自已记录的快照。
 
 若面试官问如何选模型，展示[只有复盘的案例](https://resumepilot-ai-career.guolinghao6.chatgpt.site/eval/models?case=review-only)。小模型在原顺序下和固定首项的表现一致。展开「查看倒序结果」，解释如何固定工具历史、反转最后的菜单并将索引映射回原动作。两款模型的得分排序随之反转，说明还需要独立样本与更多排列来验证选型。[实验记录](MODELS.md)给出了本机计时与内存边界。
 
-16 个虚构案例中，12 个进入本机模型推理。初选与预设动作相符 8 例，规则核对后相符 12 例。另 4 例由规则直接处理。SQL 案例虽然动作符合预期，工具却漏掉了耗时数据。面试时应说明这是固定脚本的回归检查，完整口径见[实验说明](DECISIONS.md)。
+16 个虚构案例中，12 个进入本机模型推理。初选与预设动作相符 9 例，规则核对后相符 12 例。另 4 例由规则直接处理。SQL 案例修复前后的最终动作相同。修复后，工具能把逗号后的 10 分钟纳入本地检查。面试时应说明这是固定脚本的回归检查，完整口径见[实验说明](DECISIONS.md)。
 
 运行 `npm run test:agent-browser` 需要按下文准备同级 EchoHire 的 Playwright 依赖，并在 5173 端口启动 ResumePilot。浏览器测试将模型下载重定向至本机相同权重，验证实际 WASM 推理、取消、下载失败、无额外写入，不代表所有地区都能访问 Hugging Face。

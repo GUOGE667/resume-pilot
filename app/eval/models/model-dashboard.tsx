@@ -149,11 +149,11 @@ function Case({pair,select}:{pair:typeof pairs[number];select:(id:string)=>void}
     <dl>
       <dt>岗位要求</dt><dd>{s.jd}</dd>
       <dt>简历原文</dt><dd>{s.excerpt}</dd>
+      {row.metricClause && <><dt>相邻指标</dt><dd><b>{row.metricClause}</b></dd></>}
       {s.history && <><dt>历史版本</dt><dd>{s.history}</dd></>}
       {s.review && <><dt>复盘建议</dt><dd>{s.review}</dd></>}
       <dt>预设动作</dt><dd><b>{actions[s.expected]}</b> · {s.reason}</dd>
     </dl>
-    {pair.id==="sql-verify" && <p>检查仅覆盖逗号前的原文，漏掉了 10 分钟这一指标。动作相符仍可能伴随证据遗漏。</p>}
     <div className="ev-grid">
       <ModelCase model={left} row={row}/>
       <ModelCase model={right} row={other}/>

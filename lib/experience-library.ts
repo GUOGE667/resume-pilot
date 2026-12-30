@@ -1,4 +1,4 @@
-import { evidenceForSkill, type JobRequirement } from "./job-match.ts";
+import { evidenceForSkill, matchSkill, type JobRequirement } from "./job-match.ts";
 import { taskTerms, coversTask, taskCoverage, reviewCoverage, minimumCoverage } from "./task-relevance.ts";
 import type { ResumeVersionStore } from "./resume-versions.ts";
 import type { ResumeDraft } from "./resume-backup.ts";
@@ -15,7 +15,7 @@ export type Source = {
   sameRole?: boolean;
   versionId?: string;
 };
-export type LibraryHit = Source & { level: JobRequirement["level"]; score: number };
+export type LibraryHit = Source & { level: JobRequirement["level"]; score: number; taskExcerpt?: string };
 export type LibraryResult = { facts: LibraryHit[]; advice: LibraryHit[]; cautions: LibraryHit[];
   uncertain: LibraryHit[]; taskMissing: boolean; currentMismatch: boolean;
   stats:{scanned:number; candidates:number; passed:number; pending:number; excluded:number;
@@ -93,7 +93,7 @@ export function rankLibrary(entries:Source[], item: JobRequirement) {
   const query = new Set(terms(item.jdExcerpt));
   const df = new Map<string,number>();
   const docs = entries.flatMap(entry=>{
-    const level = evidenceForSkill(item.label,{section:entry.kind === "review" ? "复盘" : "项目经历",excerpt:entry.text});
+    const {level,evidence} = matchSkill(item.label,{section:entry.kind === "review" ? "复盘" : "项目经历",excerpt:entry.text});
     // Advice with no skill mention can be found through a matching role, never as evidence.
     if (level === "missing" && !(entry.kind === "review" &&
       (entry.sameRole || evidenceForSkill(item.label,{section:"复盘",excerpt:entry.source}) !== "missing"))) return [];
@@ -101,7 +101,9 @@ export function rankLibrary(entries:Source[], item: JobRequirement) {
     const counts = new Map<string,number>();
     for(const word of words) if(query.has(word)) counts.set(word,(counts.get(word) ?? 0)+1);
     for(const word of counts.keys()) df.set(word,(df.get(word) ?? 0)+1);
-    return [{entry,level,counts,length:words.length}];
+    // Rank the complete sentence, but a metric alone cannot establish the task.
+    const source = evidence?.metric ? {...entry,taskExcerpt:evidence.excerpt} : entry;
+    return [{entry:source,level,counts,length:words.length}];
   });
   // Don't turn a contradiction into a reusable claim by splitting it into sentences.
   const disputed = new Set(docs.filter(d=>d.entry.versionId && (d.level==="negative" || d.level==="conflict"))
@@ -139,7 +141,7 @@ export function retrieveLibrary(entries:Source[], item: JobRequirement): Library
   const task = taskTerms(item);
   const relevant:LibraryHit[] = [], uncertain:LibraryHit[] = [];
   for (const hit of facts) {
-    const score = taskCoverage(task,hit.text);
+    const score = taskCoverage(task,hit.taskExcerpt ?? hit.text);
     if (task.size) best = Math.max(best ?? 0,score);
     if (score>=minimumCoverage) relevant.push(hit);
     else if (score>=reviewCoverage) uncertain.push(hit);

@@ -1,4 +1,4 @@
-import { analyzeJobRequirements } from "./job-match.ts";
+import { analyzeJobRequirements, hasQuantifiedChange } from "./job-match.ts";
 
 export type ResumeFeedbackInput = {
   section: "profile" | "experience" | "project" | "target";
@@ -62,7 +62,7 @@ export function checkResumeContent(input: ResumeFeedbackInput): ResumeFeedback {
 
   const actionPart = parts.find((part) => ACTION.test(part));
   const methodPart = parts.find((part) => METHOD.test(part));
-  const resultPart = parts.find((part) => RESULT.test(part));
+  const resultPart = parts.find((part) => RESULT.test(part) || hasQuantifiedChange(part));
   const vaguePart = parts.find((part) => VAGUE.test(part) && !ACTION.test(part));
   const strengths: string[] = [];
   const findings: ResumeFeedbackFinding[] = [];

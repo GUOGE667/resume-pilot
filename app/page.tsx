@@ -799,7 +799,7 @@ export default function Home() {
                     <div><strong>{version.name}</strong><span>{requirements.length ? `${requirements.filter((item) => item.level === "practice").length}/${requirements.length} 项有实践描述` : "无可对照项"}</span></div>
                     {!version.draft.jobDescription.trim() ? <p>尚未填写职位 JD。</p> : requirements.length === 0 ? <p>JD 中暂未识别出可对照的关键词。</p> :
                       <ul>{requirements.map((item) => <li key={item.label} className={item.level === "practice" ? "covered" : "missing"}>
-                        <strong>{item.label}</strong><span>{item.evidence ? `${evidenceLabels[item.level]} · ${item.evidence.section}：${item.evidence.excerpt}` : "简历未找到相关文字"}</span>
+                        <strong>{item.label}</strong><span>{item.evidence ? `${evidenceLabels[item.level]} · ${item.evidence.section}：${item.evidence.metric?.quote ?? item.evidence.excerpt}` : "简历未找到相关文字"}</span>
                       </li>)}</ul>}
                   </section>)}</div>
                 </div>
@@ -910,7 +910,7 @@ export default function Home() {
                         {jobRequirements.map((item) => <li key={item.label} className={item.level === "practice" ? "mentioned" : "unmentioned"}>
                           <div className="requirement-title"><strong>{item.label}</strong><span>{evidenceLabels[item.level]}</span></div>
                           <p className="requirement-jd">JD：{item.jdExcerpt}</p>
-                          <p>{item.evidence ? `${item.evidence.section}：${item.evidence.excerpt}` : "可以补充真实经历或技能；没有相关经历时无需硬写。"}</p>
+                          <p>{item.evidence ? `${item.evidence.section}：${item.evidence.metric?.quote ?? item.evidence.excerpt}` : "可以补充真实经历或技能；没有相关经历时无需硬写。"}</p>
                           {item.contrary && <p>{item.contrary.section} · {item.contrary.excerpt}</p>}
                         </li>)}
                       </ul>}

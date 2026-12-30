@@ -31,6 +31,8 @@
 .dec-detail { overflow-wrap: anywhere; scroll-margin-top: 16px; }
 .dec-detail dl { display: grid; grid-template-columns: auto 1fr; align-items: baseline; gap: 7px 20px; margin: 20px 0; font-size: .95rem; }
 .dec-detail .dec-warning { color: #80531b; margin: -8px 0 14px; }
+.dec-detail .dec-metric { color: var(--green); font-weight: 650; }
+.dec-detail .dec-context { color: var(--muted); font-size: .9rem; margin: -6px 0 16px; }
 .dec-compare { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 18px; background: #f1f4ee; border-radius: 8px; padding: 16px 18px; }
 .dec-compare strong { display: block; margin-top: 4px; font-size: 1.06rem; }
 .dec-compare div:last-child { padding-left: 12px; color: var(--green); }

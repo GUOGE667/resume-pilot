@@ -57,7 +57,6 @@
 .vt-summary article > p, .vt-summary > p, .vt-case > p { font-size: .9rem; margin-top: 16px; }
 .vt-summary article > p { border-top: 1px solid var(--line); padding-top: 14px; }
 .vt-case { margin-top: 25px; scroll-margin-top: 12px; }
-.vt .vt-warning { color: #78531e; margin: 0 0 15px; }
 .vt-case dl { display: grid; grid-template-columns: auto 1fr; gap: 7px 18px; margin: 16px 0 20px; }
 .vt-case dt { color: var(--muted); }
 .vt-ballots { padding: 20px; background: #f3f5ef; border-radius: 7px; overflow-wrap: anywhere; }

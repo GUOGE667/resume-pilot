@@ -21,11 +21,11 @@
 | 模型与方式 | 自动处理 | 符合预设 | 不符 | 待本人选择 | 每组模型推理 |
 | --- | ---: | ---: | ---: | ---: | ---: |
 | Qwen2.5-0.5B 单次 | 12/12 | 12 | 0 | 0 | 32 |
-| Qwen2.5-0.5B 投票 | 7/12 | 7 | 0 | 5 | 76 |
+| Qwen2.5-0.5B 投票 | 6/12 | 6 | 0 | 6 | 76 |
 | SmolLM2-135M 单次 | 12/12 | 9 | 3 | 0 | 32 |
 | SmolLM2-135M 投票 | 0/12 | 0 | 0 | 12 | 76 |
 
-- Qwen 自动覆盖 58.3%。7 个过半案例中，有 5 个经过原有缺口规则改选。转给人工的 5 个案例在原始单次模式下都符合预设。
+- Qwen 自动覆盖 50%。6 个过半案例中，有 4 个经过原有缺口规则改选。转给人工的 6 个案例在原始单次模式下都符合预设。
 - SmolLM2 每个案例都没有过半。原先的 3 个错误和 9 个符合案例全部交给用户，因此自动符合率无定义。
 - 每款模型共 20 次真实工具选择推理，最后一轮有 8 道三选题和 4 道二选题，共 56 次投票推理。相比单次模式多 44 次调用。唯一选项自动采用，不计推理。此次没有测量投票模式的实际延迟，推理次数不能直接换算为耗时。
 - 该评测只覆盖固定的中文脚本。只有最终追问做全排列，工具选择仍可能受顺序影响。实验没有度量用户完成手动确认的质量、所需时间或真实求职效果。每道题复用同一份预设，不能将不同排列算作独立样本。
@@ -44,7 +44,7 @@
 
 | 模型 | 完整推理次数 | 自适应推理次数 | 降幅 | 提前过半 | 提前转人工 | 投满 | 人工确认总数 |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| Qwen2.5-0.5B | 76 | 74 | 2.6% | 1 | 1 | 10 | 5 |
+| Qwen2.5-0.5B | 76 | 74 | 2.6% | 1 | 1 | 10 | 6 |
 | SmolLM2-135M | 76 | 68 | 10.5% | 0 | 8 | 4 | 12 |
 
 完整流程的推理次数包含工具选择。两款模型合计从 152 次降至 142 次，减少 10 次，约 6.6%。单看最后的追问环节则从 112 次降至 102 次。两款模型在相同的 12 个虚构案例上分别运行，24 个结果的过半动作、最终动作及转人工状态均一致。每款模型另有 4 例由规则直接处理，均为零推理。SmolLM2 仍然全部转人工。编辑器使用的 Qwen 只少了 2 次推理。测试没有比较真实用户耗时或费用。
@@ -56,7 +56,8 @@
 - [React 选课界面](https://resumepilot-ai-career.guolinghao6.chatgpt.site/eval/vote?case=react-result)中，Qwen 把 4 票投给个人行动，检查器已识别验收缺口，最后改问验证方式。SmolLM2 的三项各得 2 票，暂停自动追问。
 - [Vue 课程搜索](https://resumepilot-ai-career.guolinghao6.chatgpt.site/eval/vote?case=vue-result)中，Qwen 最高票为 3/6。恰好一半仍需人工确认。
 - [RAG 学习计划](https://resumepilot-ai-career.guolinghao6.chatgpt.site/eval/vote?case=learning)中，Qwen 两票都选择停止。这个自动决定和「待本人选择」分开统计。
-- [明确否定](https://resumepilot-ai-career.guolinghao6.chatgpt.site/eval/vote?case=negative)不调用模型。另有 [SQL 耗时](https://resumepilot-ai-career.guolinghao6.chatgpt.site/eval/vote?case=sql-verify)的动作虽然符合预设，分句过程漏掉了耗时指标，投票无法解决该证据问题。
+- [明确否定](https://resumepilot-ai-career.guolinghao6.chatgpt.site/eval/vote?case=negative)不调用模型。
+- [SQL 耗时](https://resumepilot-ai-career.guolinghao6.chatgpt.site/eval/vote?case=sql-verify)中，Qwen 在[修复前](https://github.com/GUOGE667/resume-pilot/blob/d68d25287e2fe7b9cb3420c53a9b585af2217aa7/evals/vote-results.json)有 4 票选择个人行动，后由规则改问结果。修复后，本地检查保留了逗号后的 10 分钟。Qwen 的 6 票中，3 票选择方法，2 票选择结果，1 票选择个人行动。没有动作获得 4 票，改由本人选择。其余案例的投票记录不变。
 
 ## 复现和校验
 
